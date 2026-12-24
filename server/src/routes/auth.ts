@@ -10,6 +10,7 @@ const router = Router();
 const loginSchema = z.object({
   email: z.string().trim().email(),
   password: z.string().min(1),
+  portal: z.enum(['member', 'admin']).optional(),
 });
 
 const registerSchema = z.object({
@@ -53,6 +54,19 @@ router.post(
     const user = await User.findOne({ email: parsed.data.email.toLowerCase() }).lean();
     if (!user || !verifyPassword(parsed.data.password, user.passwordHash)) {
       throw new AppError(401, 'Invalid email or password');
+    }
+
+    if (parsed.data.portal === 'admin' && user.role !== 'admin') {
+      throw new AppError(
+        403,
+        'This account does not have admin access. Switch to the Student & Lab Tech tab to sign in.',
+      );
+    }
+    if (parsed.data.portal === 'member' && user.role === 'admin') {
+      throw new AppError(
+        403,
+        'Admin accounts must sign in using the Admin Console tab.',
+      );
     }
 
     const dto = await formatUser(user);

@@ -5,7 +5,7 @@ import type { User } from '../types';
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, portal?: 'member' | 'admin') => Promise<void>;
   register: (name: string, email: string, password: string, studentId?: string) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
@@ -39,10 +39,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void refreshUser();
   }, [refreshUser]);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, portal?: 'member' | 'admin') => {
     const data = await apiRequest<{ token: string; user: User }>('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, ...(portal ? { portal } : {}) }),
     });
     setToken(data.token);
     setUser(data.user);

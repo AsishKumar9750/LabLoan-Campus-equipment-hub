@@ -213,22 +213,46 @@ describe('OverduePage & ReissueModal', () => {
 });
 
 describe('LoginPage', () => {
-  it('clears demo credentials when switching to Student Sign Up and toggles password visibility', () => {
+  it('renders separate Student / Lab Tech and Admin Console portals with dummy credentials', () => {
     render(
       <AuthProvider>
         <LoginPage />
       </AuthProvider>,
     );
 
-    const emailInput = screen.getByLabelText(/College Email/i) as HTMLInputElement;
+    const memberTab = screen.getByRole('tab', { name: /Student & Lab Tech/i });
+    const adminTab = screen.getByRole('tab', { name: /Admin Console/i });
+    expect(memberTab).toHaveAttribute('aria-selected', 'true');
+    expect(adminTab).toHaveAttribute('aria-selected', 'false');
+
+    // Member portal lists student & tech demo accounts, not admin
+    expect(screen.getByText(/alice@labloan\.edu/)).toBeInTheDocument();
+    expect(screen.getByText(/tech\.ece@labloan\.edu/)).toBeInTheDocument();
+    expect(screen.queryByText(/admin@labloan\.edu/)).not.toBeInTheDocument();
+
+    // Switch to Admin portal
+    fireEvent.click(adminTab);
+    expect(adminTab).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText(/admin@labloan\.edu/)).toBeInTheDocument();
+    expect(screen.queryByText(/alice@labloan\.edu/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Student sign up/i })).not.toBeInTheDocument();
+  });
+
+  it('clears credentials when switching to Student sign up and toggles password visibility', () => {
+    render(
+      <AuthProvider>
+        <LoginPage />
+      </AuthProvider>,
+    );
+
+    const emailInput = screen.getByLabelText(/Email address/i) as HTMLInputElement;
     const pwInput = screen.getByLabelText('Password') as HTMLInputElement;
-    expect(emailInput.value).toBe('alice@labloan.edu');
     expect(pwInput.type).toBe('password');
 
     fireEvent.click(screen.getByRole('button', { name: /Show password/i }));
     expect(pwInput.type).toBe('text');
 
-    fireEvent.click(screen.getByRole('tab', { name: /Student Sign Up/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Student sign up/i }));
     expect(emailInput.value).toBe('');
     expect(pwInput.value).toBe('');
     expect(pwInput.type).toBe('password');

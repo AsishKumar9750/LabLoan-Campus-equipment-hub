@@ -1,84 +1,160 @@
 import React, { useState } from 'react';
 import {
   AlertCircle,
+  Check,
+  Copy,
   Cpu,
   Eye,
   EyeOff,
   Loader2,
   ShieldCheck,
-  UserCheck,
+  User,
   Wrench,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-const DEMO_ACCOUNTS = [
+type Portal = 'member' | 'admin';
+
+interface DemoAccount {
+  name: string;
+  roleLabel: string;
+  email: string;
+  password: string;
+  scope: string;
+  icon: React.ComponentType<{ className?: string }>;
+  chipClass: string;
+}
+
+const MEMBER_DEMO_ACCOUNTS: DemoAccount[] = [
   {
-    label: 'Admin',
-    email: 'admin@labloan.edu',
-    desc: 'All departments, users, and inventory',
-    icon: ShieldCheck,
-    badge: 'bg-blue-50 text-blue-700',
-  },
-  {
-    label: 'Campus Tech',
-    email: 'tech.all@labloan.edu',
-    desc: 'Check-outs, returns, reissue, and damage',
-    icon: Wrench,
-    badge: 'bg-amber-50 text-amber-800',
-  },
-  {
-    label: 'ECE Tech',
-    email: 'tech.ece@labloan.edu',
-    desc: 'Scoped to ECE labs only',
-    icon: Wrench,
-    badge: 'bg-orange-50 text-orange-800',
-  },
-  {
-    label: 'Student (Alice)',
+    name: 'Alice',
+    roleLabel: 'Student',
     email: 'alice@labloan.edu',
-    desc: 'Browse, book, and track loans',
-    icon: UserCheck,
-    badge: 'bg-emerald-50 text-emerald-700',
+    password: 'password123',
+    scope: 'CS student — browse, book, and track loans',
+    icon: User,
+    chipClass: 'bg-emerald-50 text-emerald-700',
   },
   {
-    label: 'Student (Bob)',
+    name: 'Bob',
+    roleLabel: 'Student',
     email: 'bob@labloan.edu',
-    desc: 'ECE student account',
-    icon: UserCheck,
-    badge: 'bg-teal-50 text-teal-700',
+    password: 'password123',
+    scope: 'ECE student — bookings and overdue tracking',
+    icon: User,
+    chipClass: 'bg-teal-50 text-teal-700',
+  },
+  {
+    name: 'Priya',
+    roleLabel: 'Campus Tech',
+    email: 'tech.all@labloan.edu',
+    password: 'password123',
+    scope: 'All departments — check-out, reissue, return, damage',
+    icon: Wrench,
+    chipClass: 'bg-amber-50 text-amber-800',
+  },
+  {
+    name: 'Ethan',
+    roleLabel: 'ECE Tech',
+    email: 'tech.ece@labloan.edu',
+    password: 'password123',
+    scope: 'Electronics labs only (B-204, B-208)',
+    icon: Wrench,
+    chipClass: 'bg-orange-50 text-orange-800',
+  },
+];
+
+const ADMIN_DEMO_ACCOUNTS: DemoAccount[] = [
+  {
+    name: 'Dr. Maya',
+    roleLabel: 'Admin',
+    email: 'admin@labloan.edu',
+    password: 'password123',
+    scope: 'Full control over departments, labs, inventory, users, and overrides',
+    icon: ShieldCheck,
+    chipClass: 'bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/30',
   },
 ];
 
 function friendlyAuthError(err: unknown): string {
-  const raw = err instanceof Error ? err.message : 'Authentication failed';
+  const raw = err instanceof Error ? err.message : 'Sign-in failed.';
   if (/failed to fetch|networkerror|load failed/i.test(raw)) {
-    return 'Cannot reach the LabLoan server. Check that `npm run dev` is running.';
+    return 'Cannot reach the LabLoan server. Check that npm run dev is running.';
   }
   return raw;
 }
 
 export function LoginPage() {
   const { login, register } = useAuth();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [portal, setPortal] = useState<Portal>('member');
+  const [memberMode, setMemberMode] = useState<'login' | 'register'>('login');
 
-  const [loginEmail, setLoginEmail] = useState('alice@labloan.edu');
-  const [loginPassword, setLoginPassword] = useState('password123');
+  // Completely isolated form states so switching portals or modes never leaks stale inputs
+  const [memberEmail, setMemberEmail] = useState('');
+  const [memberPassword, setMemberPassword] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regStudentId, setRegStudentId] = useState('');
 
   const [showPassword, setShowPassword] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [demoLoadingEmail, setDemoLoadingEmail] = useState<string | null>(null);
 
   const isBusy = submitting || demoLoadingEmail !== null;
+  const isAdminPortal = portal === 'admin';
+  const isRegister = portal === 'member' && memberMode === 'register';
+  const activeAccounts = isAdminPortal ? ADMIN_DEMO_ACCOUNTS : MEMBER_DEMO_ACCOUNTS;
 
-  const switchMode = (next: 'login' | 'register') => {
-    setMode(next);
+  const switchPortal = (next: Portal) => {
+    setPortal(next);
     setError(null);
     setShowPassword(false);
+  };
+
+  const switchMemberMode = (next: 'login' | 'register') => {
+    setMemberMode(next);
+    setError(null);
+    setShowPassword(false);
+  };
+
+  const fillAccount = (acct: DemoAccount) => {
+    setError(null);
+    if (isAdminPortal) {
+      setAdminEmail(acct.email);
+      setAdminPassword(acct.password);
+    } else {
+      setMemberMode('login');
+      setMemberEmail(acct.email);
+      setMemberPassword(acct.password);
+    }
+  };
+
+  const copyCredentials = async (acct: DemoAccount) => {
+    try {
+      await navigator.clipboard.writeText(`${acct.email} / ${acct.password}`);
+      setCopiedEmail(acct.email);
+      setTimeout(() => setCopiedEmail(null), 1500);
+    } catch {
+      fillAccount(acct);
+    }
+  };
+
+  const quickLogin = async (acct: DemoAccount) => {
+    setError(null);
+    fillAccount(acct);
+    setDemoLoadingEmail(acct.email);
+    try {
+      await login(acct.email, acct.password, portal);
+    } catch (err) {
+      setError(friendlyAuthError(err));
+    } finally {
+      setDemoLoadingEmail(null);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -86,18 +162,15 @@ export function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
-      if (mode === 'login') {
-        const cleanEmail = loginEmail.trim().toLowerCase();
-        if (!cleanEmail) {
-          setError('Enter your college email address.');
-          return;
-        }
-        await login(cleanEmail, loginPassword);
-      } else {
+      if (isRegister) {
         const cleanName = regName.trim();
         const cleanEmail = regEmail.trim().toLowerCase();
         if (cleanName.length < 2) {
           setError('Enter your full name.');
+          return;
+        }
+        if (!cleanEmail) {
+          setError('Enter your college email address.');
           return;
         }
         if (regPassword.length < 6) {
@@ -105,6 +178,19 @@ export function LoginPage() {
           return;
         }
         await register(cleanName, cleanEmail, regPassword, regStudentId.trim() || undefined);
+      } else {
+        const rawEmail = isAdminPortal ? adminEmail : memberEmail;
+        const rawPassword = isAdminPortal ? adminPassword : memberPassword;
+        const cleanEmail = rawEmail.trim().toLowerCase();
+        if (!cleanEmail) {
+          setError('Enter your email address.');
+          return;
+        }
+        if (!rawPassword) {
+          setError('Enter your password.');
+          return;
+        }
+        await login(cleanEmail, rawPassword, portal);
       }
     } catch (err) {
       setError(friendlyAuthError(err));
@@ -113,245 +199,409 @@ export function LoginPage() {
     }
   };
 
-  const quickLogin = async (demoEmail: string) => {
-    setError(null);
-    setDemoLoadingEmail(demoEmail);
-    setLoginEmail(demoEmail);
-    try {
-      await login(demoEmail, 'password123');
-    } catch (err) {
-      setError(friendlyAuthError(err));
-    } finally {
-      setDemoLoadingEmail(null);
-    }
+  const emailValue = isRegister ? regEmail : isAdminPortal ? adminEmail : memberEmail;
+  const passwordValue = isRegister ? regPassword : isAdminPortal ? adminPassword : memberPassword;
+
+  const setEmailValue = (val: string) => {
+    if (isRegister) setRegEmail(val);
+    else if (isAdminPortal) setAdminEmail(val);
+    else setMemberEmail(val);
+  };
+
+  const setPasswordValue = (val: string) => {
+    if (isRegister) setRegPassword(val);
+    else if (isAdminPortal) setAdminPassword(val);
+    else setMemberPassword(val);
   };
 
   return (
-    <div className="grid min-h-screen bg-[#f5f7fa] lg:grid-cols-[1.15fr_0.85fr]">
-      {/* Left panel: Architectural lab ledger */}
-      <div className="lab-grid-bg flex flex-col justify-between bg-[#0f1f2e] px-6 py-10 text-white sm:px-12 lg:px-16 lg:py-14">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600">
-            <Cpu className="h-5 w-5 text-white" />
-          </div>
-          <div>
-            <span className="block text-base font-semibold tracking-tight">LabLoan</span>
-            <span className="text-xs text-slate-400">Equipment lending across departments</span>
-          </div>
-        </div>
-
-        <div className="my-12 max-w-xl">
-          <h1 className="text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl">
-            Track lab gear from booking to return without double-bookings.
-          </h1>
-          <p className="mt-4 max-w-[60ch] text-sm leading-relaxed text-slate-300 sm:text-base">
-            Students book Raspberry Pis, sensor kits, cameras, and test instruments instantly. Lab
-            technicians handle check-outs, damage quarantine, overdue flags, and loan extensions.
-          </p>
-
-          <div className="mt-10 border-t border-white/10 pt-6">
-            <p className="mb-3 text-xs font-medium text-slate-300">
-              Demo accounts (password: <code className="text-white">password123</code>)
-            </p>
-            <div className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">
-              {DEMO_ACCOUNTS.map((acct) => {
-                const Icon = acct.icon;
-                const isThisLoading = demoLoadingEmail === acct.email;
-                return (
-                  <button
-                    key={acct.email}
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() => void quickLogin(acct.email)}
-                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-white/[0.07] disabled:opacity-60"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className={`shrink-0 rounded-lg p-1.5 ${acct.badge}`}>
-                        {isThisLoading ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Icon className="h-4 w-4" />
-                        )}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-white">{acct.label}</p>
-                        <p className="truncate text-xs text-slate-400">{acct.desc}</p>
-                      </div>
-                    </div>
-                    <span className="hidden shrink-0 font-mono text-xs text-slate-400 sm:inline">
-                      {acct.email}
-                    </span>
-                  </button>
-                );
-              })}
+    <div
+      className={`min-h-screen transition-colors duration-200 ${
+        isAdminPortal ? 'bg-[#0f1f2e]' : 'bg-[#f4f6f9]'
+      }`}
+    >
+      <div className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-4 py-10 sm:px-6">
+        {/* Top brand bar */}
+        <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div
+              className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
+                isAdminPortal ? 'bg-amber-400 text-slate-950' : 'bg-blue-700 text-white'
+              }`}
+            >
+              {isAdminPortal ? <ShieldCheck className="h-5 w-5" /> : <Cpu className="h-5 w-5" />}
+            </div>
+            <div>
+              <span
+                className={`block text-lg font-semibold leading-tight tracking-tight ${
+                  isAdminPortal ? 'text-white' : 'text-slate-900'
+                }`}
+              >
+                LabLoan
+              </span>
+            <span
+                className={`text-xs ${isAdminPortal ? 'text-slate-300' : 'text-slate-600'}`}
+              >
+                College lab equipment booking and tracking
+              </span>
             </div>
           </div>
-        </div>
 
-        <p className="text-xs text-slate-500">
-          Departments covered: Computer Science, ECE, Robotics, Physics and Media
-        </p>
-      </div>
-
-      {/* Right panel: Clean auth surface */}
-      <div className="flex items-center justify-center px-6 py-12 sm:px-10">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8">
-          <div className="mb-6">
-            <h2 className="text-xl font-semibold tracking-tight text-slate-900">
-              {mode === 'login' ? 'Sign in to LabLoan' : 'Create a student account'}
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              {mode === 'login'
-                ? 'Use your college credentials or pick a demo account on the left.'
-                : 'New accounts are created with student booking access.'}
-            </p>
-          </div>
-
-          <div className="mb-6 flex rounded-lg bg-slate-100 p-1" role="tablist">
+          {/* Two separate portal tabs */}
+          <div
+            role="tablist"
+            aria-label="Choose login portal"
+            className={`inline-flex rounded-xl border p-1 ${
+              isAdminPortal
+                ? 'border-white/15 bg-white/10'
+                : 'border-slate-200 bg-white shadow-xs'
+            }`}
+          >
             <button
               type="button"
               role="tab"
-              aria-selected={mode === 'login'}
-              onClick={() => switchMode('login')}
-              className={`flex-1 rounded-md py-2 text-sm font-medium transition ${
-                mode === 'login'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+              aria-selected={portal === 'member'}
+              disabled={isBusy}
+              onClick={() => switchPortal('member')}
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-60 ${
+                portal === 'member'
+                  ? 'bg-blue-700 text-white shadow-xs'
+                  : isAdminPortal
+                    ? 'text-slate-200 hover:bg-white/10'
+                    : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              Sign In
+              <User className="h-4 w-4" />
+              Student & Lab Tech
             </button>
             <button
               type="button"
               role="tab"
-              aria-selected={mode === 'register'}
-              onClick={() => switchMode('register')}
-              className={`flex-1 rounded-md py-2 text-sm font-medium transition ${
-                mode === 'register'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+              aria-selected={portal === 'admin'}
+              disabled={isBusy}
+              onClick={() => switchPortal('admin')}
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-60 ${
+                portal === 'admin'
+                  ? 'bg-amber-400 text-slate-950 shadow-xs'
+                  : isAdminPortal
+                    ? 'text-slate-200 hover:bg-white/10'
+                    : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              Student Sign Up
+              <ShieldCheck className="h-4 w-4" />
+              Admin Console
             </button>
           </div>
+        </header>
 
-          <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4" noValidate>
-            {mode === 'register' && (
-              <>
-                <div>
-                  <label
-                    htmlFor="reg-name"
-                    className="mb-1 block text-xs font-medium text-slate-700"
-                  >
-                    Full name
-                  </label>
-                  <input
-                    id="reg-name"
-                    required
-                    autoComplete="name"
-                    value={regName}
-                    onChange={(e) => setRegName(e.target.value)}
-                    placeholder="Jordan Lee"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="reg-student-id"
-                    className="mb-1 block text-xs font-medium text-slate-700"
-                  >
-                    Student ID <span className="text-slate-500">(optional)</span>
-                  </label>
-                  <input
-                    id="reg-student-id"
-                    value={regStudentId}
-                    onChange={(e) => setRegStudentId(e.target.value)}
-                    placeholder="STU-2026-105"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-              </>
-            )}
-
-            <div>
-              <label
-                htmlFor="auth-email"
-                className="mb-1 block text-xs font-medium text-slate-700"
-              >
-                College Email
-              </label>
-              <input
-                id="auth-email"
-                required
-                type="email"
-                autoComplete="email"
-                value={mode === 'login' ? loginEmail : regEmail}
-                onChange={(e) =>
-                  mode === 'login' ? setLoginEmail(e.target.value) : setRegEmail(e.target.value)
-                }
-                placeholder="you@labloan.edu"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
-              />
+        {/* Main split surface */}
+        <div
+          className={`grid overflow-hidden rounded-2xl border shadow-sm lg:grid-cols-[1.05fr_0.95fr] ${
+            isAdminPortal
+              ? 'border-white/15 bg-white/[0.04]'
+              : 'border-slate-200 bg-white'
+          }`}
+        >
+          {/* Left: Auth form */}
+          <div className="bg-white p-5 sm:p-10">
+            <div className="mb-6">
+              <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+                {isAdminPortal
+                  ? 'Admin console sign in'
+                  : isRegister
+                    ? 'Create a student account'
+                    : 'Student & technician sign in'}
+              </h1>
+              <p className="mt-1.5 text-sm text-slate-600">
+                {isAdminPortal
+                  ? 'Manage every department, lab room, instrument, user role, and overdue override.'
+                  : isRegister
+                    ? 'Register with your college email to book instruments across departments.'
+                    : 'Sign in to book lab gear, check pickup times, or manage department check-outs.'}
+              </p>
             </div>
 
-            <div>
-              <label
-                htmlFor="auth-password"
-                className="mb-1 block text-xs font-medium text-slate-700"
-              >
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  id="auth-password"
-                  required
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                  minLength={mode === 'register' ? 6 : 1}
-                  value={mode === 'login' ? loginPassword : regPassword}
-                  onChange={(e) =>
-                    mode === 'login'
-                      ? setLoginPassword(e.target.value)
-                      : setRegPassword(e.target.value)
-                  }
-                  placeholder={mode === 'register' ? 'At least 6 characters' : 'Enter password'}
-                  className="w-full rounded-lg border border-slate-300 py-2 pl-3 pr-10 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
-                />
+            {!isAdminPortal && (
+              <div className="mb-6 flex gap-5 border-b border-slate-200 text-sm">
                 <button
                   type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-2 rounded p-0.5 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                  disabled={isBusy}
+                  aria-pressed={memberMode === 'login'}
+                  onClick={() => switchMemberMode('login')}
+                  className={`border-b-2 pb-2.5 font-medium transition disabled:opacity-60 ${
+                    memberMode === 'login'
+                      ? 'border-blue-700 text-blue-700'
+                      : 'border-transparent text-slate-500 hover:text-slate-800'
+                  }`}
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  Sign in
                 </button>
-              </div>
-            </div>
-
-            {error && (
-              <div
-                role="alert"
-                className="flex items-start gap-2 rounded-lg bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700 ring-1 ring-rose-200"
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{error}</span>
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  aria-pressed={memberMode === 'register'}
+                  onClick={() => switchMemberMode('register')}
+                  className={`border-b-2 pb-2.5 font-medium transition disabled:opacity-60 ${
+                    memberMode === 'register'
+                      ? 'border-blue-700 text-blue-700'
+                      : 'border-transparent text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  Student sign up
+                </button>
               </div>
             )}
 
-            <button
-              type="submit"
-              disabled={isBusy}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-800 disabled:opacity-50"
+            <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4" noValidate>
+              {isRegister && (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="reg-name"
+                      className="mb-1 block text-xs font-medium text-slate-700"
+                    >
+                      Full name
+                    </label>
+                    <input
+                      id="reg-name"
+                      required
+                      autoComplete="name"
+                      value={regName}
+                      onChange={(e) => setRegName(e.target.value)}
+                      placeholder="Jordan Lee"
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="reg-student-id"
+                      className="mb-1 block text-xs font-medium text-slate-700"
+                    >
+                      Student ID <span className="text-slate-500">(optional)</span>
+                    </label>
+                    <input
+                      id="reg-student-id"
+                      value={regStudentId}
+                      onChange={(e) => setRegStudentId(e.target.value)}
+                      placeholder="STU-2026-105"
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label
+                  htmlFor="login-email"
+                  className="mb-1 block text-xs font-medium text-slate-700"
+                >
+                  Email address
+                </label>
+                <input
+                  id="login-email"
+                  required
+                  type="email"
+                  autoComplete="email"
+                  value={emailValue}
+                  onChange={(e) => setEmailValue(e.target.value)}
+                  placeholder={isAdminPortal ? 'admin@labloan.edu' : 'you@labloan.edu'}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="login-password"
+                  className="mb-1 block text-xs font-medium text-slate-700"
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="login-password"
+                    required
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete={isRegister ? 'new-password' : 'current-password'}
+                    minLength={isRegister ? 6 : 1}
+                    value={passwordValue}
+                    onChange={(e) => setPasswordValue(e.target.value)}
+                    placeholder={isRegister ? 'At least 6 characters' : 'Enter your password'}
+                    className="w-full rounded-lg border border-slate-300 py-2.5 pl-3 pr-10 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-pressed={showPassword}
+                    aria-controls="login-password"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-lg bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700 ring-1 ring-rose-200"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isBusy}
+                className={`inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition disabled:opacity-50 ${
+                  isAdminPortal
+                    ? 'bg-slate-900 text-white hover:bg-slate-800'
+                    : 'bg-blue-700 text-white hover:bg-blue-800'
+                }`}
+              >
+                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                {submitting
+                  ? 'Please wait...'
+                  : isRegister
+                    ? 'Create student account'
+                    : isAdminPortal
+                      ? 'Sign in to admin console'
+                      : 'Sign in'}
+              </button>
+            </form>
+          </div>
+
+          {/* Right: Scoped dummy credentials */}
+          <aside
+            className={`flex flex-col justify-between p-7 sm:p-10 ${
+              isAdminPortal
+                ? 'lab-grid-bg border-t border-white/10 bg-[#0b1722] text-white lg:border-l lg:border-t-0'
+                : 'border-t border-slate-200 bg-slate-50 text-slate-900 lg:border-l lg:border-t-0'
+            }`}
+          >
+            <div>
+              <h2
+                className={`text-sm font-semibold ${
+                  isAdminPortal ? 'text-white' : 'text-slate-900'
+                }`}
+              >
+                {isAdminPortal ? 'Dummy admin credentials' : 'Dummy student & technician credentials'}
+              </h2>
+              <p
+                className={`mt-1 text-xs leading-relaxed ${
+                  isAdminPortal ? 'text-slate-400' : 'text-slate-600'
+                }`}
+              >
+                {isAdminPortal
+                  ? 'Admin access is restricted to this tab. Public registration is disabled.'
+                  : 'Click Sign in on any account to enter right away, or Fill form to populate the inputs.'}
+              </p>
+
+              <div className="mt-5 space-y-3">
+                {activeAccounts.map((acct) => {
+                  const Icon = acct.icon;
+                  const isThisLoading = demoLoadingEmail === acct.email;
+                  const isCopied = copiedEmail === acct.email;
+                  return (
+                    <div
+                      key={acct.email}
+                      className={`rounded-xl border p-3.5 ${
+                        isAdminPortal
+                          ? 'border-white/15 bg-white/[0.04]'
+                          : 'border-slate-200 bg-white'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className={`rounded-lg p-1.5 ${acct.chipClass}`}>
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <div>
+                            <p
+                              className={`text-sm font-semibold leading-tight ${
+                                isAdminPortal ? 'text-white' : 'text-slate-900'
+                              }`}
+                            >
+                              {acct.name} ({acct.roleLabel})
+                            </p>
+                            <p
+                              className={`mt-0.5 text-xs ${
+                                isAdminPortal ? 'text-slate-400' : 'text-slate-500'
+                              }`}
+                            >
+                              {acct.scope}
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void copyCredentials(acct)}
+                          aria-label={`Copy credentials for ${acct.name}`}
+                          className={`rounded-md p-1.5 transition ${
+                            isAdminPortal
+                              ? 'text-slate-400 hover:bg-white/10 hover:text-white'
+                              : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
+                          }`}
+                        >
+                          {isCopied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                        </button>
+                      </div>
+
+                      <div
+                        className={`mt-2.5 grid grid-cols-1 gap-1 rounded-lg px-2.5 py-2 font-mono text-[11px] ${
+                          isAdminPortal
+                            ? 'bg-slate-950/60 text-slate-300'
+                            : 'bg-slate-50 text-slate-700'
+                        }`}
+                      >
+                        <div>Email: {acct.email}</div>
+                        <div>Pass: {acct.password}</div>
+                      </div>
+
+                      <div className="mt-2.5 flex justify-end gap-2">
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => fillAccount(acct)}
+                          className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition disabled:opacity-50 ${
+                            isAdminPortal
+                              ? 'border-white/20 text-slate-200 hover:bg-white/10'
+                              : 'border-slate-300 text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          Fill form
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void quickLogin(acct)}
+                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:opacity-50 ${
+                            isAdminPortal
+                              ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                              : 'bg-blue-700 text-white hover:bg-blue-800'
+                          }`}
+                        >
+                          {isThisLoading && <Loader2 className="h-3 w-3 animate-spin" />}
+                          {isThisLoading ? 'Signing in...' : 'Sign in'}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <p
+              className={`mt-6 text-xs ${
+                isAdminPortal ? 'text-slate-300' : 'text-slate-600'
+              }`}
             >
-              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              {submitting
-                ? 'Signing in...'
-                : mode === 'login'
-                  ? 'Sign in'
-                  : 'Create student account'}
-            </button>
-          </form>
+              {isAdminPortal
+                ? 'Need a student or lab tech login? Use the Student & Lab Tech tab above.'
+                : 'Managing departments, inventory, or roles? Switch to Admin Console above.'}
+            </p>
+          </aside>
         </div>
       </div>
     </div>
