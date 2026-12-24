@@ -61,6 +61,9 @@ export interface BookingDTO {
   returned_by: string | null;
   return_condition: string | null;
   return_notes: string | null;
+  reissued_count: number;
+  last_reissued_at: string | null;
+  reissue_notes: string | null;
   created_at: string;
 }
 
@@ -144,6 +147,9 @@ export async function hydrateBookings(docs: Array<Record<string, unknown>>, now 
       returned_by: b.returnedBy ? String(b.returnedBy) : null,
       return_condition: (b.returnCondition as string | null) ?? null,
       return_notes: (b.returnNotes as string | null) ?? null,
+      reissued_count: Number(b.reissueCount ?? 0),
+      last_reissued_at: b.lastReissuedAt ? new Date(b.lastReissuedAt as Date).toISOString() : null,
+      reissue_notes: (b.reissueNotes as string | null) ?? null,
       created_at: new Date((b.createdAt as Date) || now).toISOString(),
     };
   });
@@ -432,6 +438,87 @@ export async function cancelBooking(actor: AuthUser, bookingId: string): Promise
     await booking.save();
 
     const [dto] = await hydrateBookings([booking.toObject()]);
+    return dto;
+  });
+}
+
+export async function reissueBooking(
+  actor: AuthUser,
+  bookingId: string,
+  input: { new_end_time: string; notes?: string },
+): Promise<BookingDTO> {
+  assertValidObjectId(bookingId, 'bookingId');
+
+  const newEnd = new Date(input.new_end_time);
+  if (Number.isNaN(newEnd.getTime())) {
+    throw new AppError(400, 'Invalid new_end_time');
+  }
+
+  const now = new Date();
+  if (newEnd.getTime() <= now.getTime()) {
+    throw new AppError(400, 'New due time must be in the future');
+  }
+  if (newEnd.getTime() - now.getTime() > MAX_DURATION_MS) {
+    throw new AppError(400, 'Reissue extension cannot exceed 14 days from now');
+  }
+
+  const existing = await Booking.findById(bookingId).lean();
+  if (!existing) throw new AppError(404, 'Booking not found');
+
+  return withEquipmentLock(String(existing.equipmentId), async () => {
+    const booking = await Booking.findById(bookingId);
+    if (!booking) throw new AppError(404, 'Booking not found');
+
+    const eq = await Equipment.findById(booking.equipmentId).lean();
+    if (!eq) throw new AppError(404, 'Equipment not found');
+
+    if (!canManageLab(actor, String(eq.departmentId))) {
+      throw new AppError(403, 'Not authorized to reissue equipment in this department');
+    }
+
+    if (booking.status !== 'checked_out') {
+      throw new AppError(409, `Only checked-out bookings can be reissued (current: ${booking.status})`);
+    }
+
+    if (eq.status !== 'available') {
+      throw new AppError(409, `Cannot reissue: instrument is currently ${eq.status}`);
+    }
+
+    if (newEnd.getTime() <= new Date(booking.endTime).getTime()) {
+      throw new AppError(400, 'New due time must be later than the current due time');
+    }
+
+    const otherActive = await Booking.find({
+      _id: { $ne: booking._id },
+      equipmentId: eq._id,
+      status: { $in: ['confirmed', 'checked_out'] },
+    }).lean();
+
+    const checkNow = new Date();
+    const conflict = otherActive.find((b) => {
+      const s = new Date(b.startTime).getTime();
+      const e = new Date(b.endTime).getTime();
+      const effectiveEnd = b.status === 'checked_out' ? Math.max(e, checkNow.getTime()) : e;
+      return s < newEnd.getTime() && effectiveEnd > checkNow.getTime();
+    });
+
+    if (conflict) {
+      throw new AppError(
+        409,
+        `Cannot reissue: conflicts with another booking starting ${new Date(conflict.startTime).toLocaleString()}`,
+      );
+    }
+
+    booking.endTime = newEnd;
+    booking.reissueCount = Number(booking.reissueCount ?? 0) + 1;
+    booking.lastReissuedAt = checkNow;
+    booking.lastReissuedBy = new mongoose.Types.ObjectId(actor.id);
+    if (input.notes?.trim()) {
+      booking.reissueNotes = input.notes.trim();
+    }
+    await booking.save();
+
+    const [dto] = await hydrateBookings([booking.toObject()], checkNow);
     return dto;
   });
 }

@@ -7,6 +7,7 @@ import {
   checkoutBooking,
   createBooking,
   listBookings,
+  reissueBooking,
   returnBooking,
 } from '../services/bookingService.js';
 
@@ -24,6 +25,11 @@ const returnSchema = z.object({
   return_condition: z.enum(['good', 'minor_wear', 'damaged', 'lost']),
   severity: z.enum(['minor', 'moderate', 'severe', 'lost']).optional(),
   return_notes: z.string().max(1000).optional(),
+});
+
+const reissueSchema = z.object({
+  new_end_time: z.string().min(1),
+  notes: z.string().max(1000).optional(),
 });
 
 router.get(
@@ -67,6 +73,17 @@ router.post(
     if (!parsed.success) throw new AppError(400, 'Invalid return details', parsed.error.flatten());
     const result = await returnBooking(req.user!, String(req.params.id), parsed.data);
     res.json(result);
+  }),
+);
+
+router.post(
+  '/:id/reissue',
+  requireRole('technician', 'admin'),
+  asyncHandler(async (req, res) => {
+    const parsed = reissueSchema.safeParse(req.body);
+    if (!parsed.success) throw new AppError(400, 'Invalid reissue details', parsed.error.flatten());
+    const booking = await reissueBooking(req.user!, String(req.params.id), parsed.data);
+    res.json({ booking });
   }),
 );
 

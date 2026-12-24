@@ -82,6 +82,10 @@ const bookingSchema = new Schema(
     returnedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     returnCondition: { type: String, default: null },
     returnNotes: { type: String, default: null },
+    reissueCount: { type: Number, default: 0 },
+    lastReissuedAt: { type: Date, default: null },
+    lastReissuedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    reissueNotes: { type: String, default: null },
   },
   { timestamps: true, collection: 'bookings' },
 );

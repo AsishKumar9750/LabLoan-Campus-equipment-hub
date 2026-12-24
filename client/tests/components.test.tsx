@@ -2,8 +2,12 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { StatusBadge } from '../src/components/StatusBadge';
 import { BookingModal } from '../src/components/BookingModal';
+import { ReissueModal } from '../src/components/ReissueModal';
+import { OverduePage } from '../src/pages/OverduePage';
+import { LoginPage } from '../src/pages/LoginPage';
+import { AuthProvider } from '../src/context/AuthContext';
 import { EquipmentCatalogPage } from '../src/pages/EquipmentCatalogPage';
-import type { Department, Equipment } from '../src/types';
+import type { Booking, Department, Equipment } from '../src/types';
 
 const sampleEquipment: Equipment[] = [
   {
@@ -145,5 +149,88 @@ describe('BookingModal', () => {
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('Time slot overlaps an existing booking');
     });
+  });
+});
+
+const overdueBooking: Booking = {
+  id: 'b-overdue-1',
+  equipment_id: 'eq-1',
+  equipment_name: 'Raspberry Pi 5 Kit',
+  asset_tag: 'ECE-RPI-001',
+  department_code: 'ECE',
+  lab_name: 'Embedded Systems Lab',
+  lab_room: 'B-204',
+  user_id: 'u-1',
+  user_name: 'Alice Student',
+  user_email: 'alice@labloan.edu',
+  student_id: 'STU-2026-041',
+  purpose: 'IoT test',
+  start_time: new Date(Date.now() - 12 * 3600_000).toISOString(),
+  end_time: new Date(Date.now() - 4 * 3600_000).toISOString(),
+  status: 'checked_out',
+  is_overdue: true,
+  overdue_hours: 4,
+  at_risk: false,
+  checked_out_at: new Date(Date.now() - 12 * 3600_000).toISOString(),
+  checked_out_by: 'u-tech',
+  returned_at: null,
+  returned_by: null,
+  return_condition: null,
+  return_notes: null,
+  reissued_count: 1,
+  created_at: new Date(Date.now() - 12 * 3600_000).toISOString(),
+};
+
+describe('OverduePage & ReissueModal', () => {
+  it('shows Reissue and Return actions and KPI summary for overdue bookings', () => {
+    render(<OverduePage bookings={[overdueBooking]} onChanged={vi.fn()} />);
+    expect(screen.getByText('Total Overdue')).toBeInTheDocument();
+    expect(screen.getAllByText('4 hrs')).toHaveLength(2);
+    expect(screen.getByText('Reissued ×1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reissue/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Return/i })).toBeInTheDocument();
+  });
+
+  it('surfaces 409 conflict alerts inline inside ReissueModal', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 409,
+        json: async () => ({ error: 'Cannot reissue: conflicts with another booking' }),
+      }),
+    );
+
+    render(
+      <ReissueModal booking={overdueBooking} onClose={vi.fn()} onReissued={vi.fn()} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Reissue/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('Cannot reissue: conflicts with another booking');
+    });
+  });
+});
+
+describe('LoginPage', () => {
+  it('clears demo credentials when switching to Student Sign Up and toggles password visibility', () => {
+    render(
+      <AuthProvider>
+        <LoginPage />
+      </AuthProvider>,
+    );
+
+    const emailInput = screen.getByLabelText(/College Email/i) as HTMLInputElement;
+    const pwInput = screen.getByLabelText('Password') as HTMLInputElement;
+    expect(emailInput.value).toBe('alice@labloan.edu');
+    expect(pwInput.type).toBe('password');
+
+    fireEvent.click(screen.getByRole('button', { name: /Show password/i }));
+    expect(pwInput.type).toBe('text');
+
+    fireEvent.click(screen.getByRole('tab', { name: /Student Sign Up/i }));
+    expect(emailInput.value).toBe('');
+    expect(pwInput.value).toBe('');
+    expect(pwInput.type).toBe('password');
   });
 });

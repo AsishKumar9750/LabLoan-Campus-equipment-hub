@@ -133,6 +133,9 @@ export interface Booking {
   returned_by: string | null;
   return_condition: string | null;
   return_notes: string | null;
+  reissued_count?: number;
+  last_reissued_at?: string | null;
+  reissue_notes?: string | null;
   created_at: string;
 }
 

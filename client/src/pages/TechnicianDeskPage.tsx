@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { ClipboardCheck } from 'lucide-react';
+import { ClipboardCheck, RefreshCw } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import type { Booking } from '../types';
 import { StatusBadge } from '../components/StatusBadge';
 import { ReturnModal } from '../components/ReturnModal';
+import { ReissueModal } from '../components/ReissueModal';
 
 interface TechnicianDeskPageProps {
   bookings: Booking[];
@@ -15,6 +16,7 @@ interface TechnicianDeskPageProps {
 export function TechnicianDeskPage({ bookings, loading, onChanged }: TechnicianDeskPageProps) {
   const { user } = useAuth();
   const [returnTarget, setReturnTarget] = useState<Booking | null>(null);
+  const [reissueTarget, setReissueTarget] = useState<Booking | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -155,8 +157,20 @@ export function TechnicianDeskPage({ bookings, loading, onChanged }: TechnicianD
                     </p>
                     <p className="mt-0.5 text-xs text-slate-500">
                       Due: {new Date(b.end_time).toLocaleString()}
+                      {b.reissued_count ? (
+                        <span className="ml-2 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-indigo-200">
+                          Reissued ×{b.reissued_count}
+                        </span>
+                      ) : null}
                     </p>
-                    <div className="mt-3 flex justify-end">
+                    <div className="mt-3 flex justify-end gap-2">
+                      <button
+                        onClick={() => setReissueTarget(b)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                      >
+                        <RefreshCw className="h-3 w-3" />
+                        Reissue
+                      </button>
                       <button
                         onClick={() => setReturnTarget(b)}
                         className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
@@ -170,6 +184,18 @@ export function TechnicianDeskPage({ bookings, loading, onChanged }: TechnicianD
             )}
           </section>
         </div>
+      )}
+
+      {reissueTarget && (
+        <ReissueModal
+          booking={reissueTarget}
+          onClose={() => setReissueTarget(null)}
+          onReissued={(msg) => {
+            setReissueTarget(null);
+            setMessage(msg);
+            onChanged();
+          }}
+        />
       )}
 
       {returnTarget && (

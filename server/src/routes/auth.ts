@@ -8,15 +8,15 @@ import { asyncHandler, requireAuth } from '../middleware/auth.js';
 const router = Router();
 
 const loginSchema = z.object({
-  email: z.string().email(),
+  email: z.string().trim().email(),
   password: z.string().min(1),
 });
 
 const registerSchema = z.object({
-  name: z.string().min(2).max(120),
-  email: z.string().email(),
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().email(),
   password: z.string().min(6).max(128),
-  student_id: z.string().max(40).optional(),
+  student_id: z.string().trim().max(40).optional(),
 });
 
 async function formatUser(u: {
