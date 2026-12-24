@@ -38,26 +38,26 @@ export function OverduePage({ bookings, loading = false, onChanged }: OverduePag
       {/* Summary KPI strip */}
       {!loading && overdue.length > 0 && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-rose-700">
+          <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4">
+            <div className="flex items-center justify-between text-xs font-medium text-rose-800">
               <span>Total Overdue</span>
               <AlertTriangle className="h-4 w-4" />
             </div>
-            <p className="mt-2 text-2xl font-bold text-rose-900">{overdue.length}</p>
+            <p className="tabular-nums mt-2 text-2xl font-semibold text-rose-900">{overdue.length}</p>
           </div>
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-amber-800">
-              <span>Longest Overdue</span>
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+            <div className="flex items-center justify-between text-xs font-medium text-amber-800">
+              <span>Longest overdue</span>
               <Clock className="h-4 w-4" />
             </div>
-            <p className="mt-2 text-2xl font-bold text-amber-950">{longestHours} hrs</p>
+            <p className="tabular-nums mt-2 text-2xl font-semibold text-amber-950">{longestHours} hrs</p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <span>Affected Depts</span>
+          <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <div className="flex items-center justify-between text-xs font-medium text-slate-600">
+              <span>Affected departments</span>
               <Building2 className="h-4 w-4" />
             </div>
-            <p className="mt-2 text-2xl font-bold text-slate-900">{affectedDepts}</p>
+            <p className="tabular-nums mt-2 text-2xl font-semibold text-slate-900">{affectedDepts}</p>
           </div>
         </div>
       )}

@@ -95,43 +95,51 @@ export function DashboardPage({
 
       {/* KPI cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium uppercase tracking-wider">Available Gear</span>
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="flex items-center justify-between text-slate-600">
+            <span className="text-xs font-medium">Available gear</span>
             <Cpu className="h-4 w-4 text-emerald-600" />
           </div>
-          <p className="mt-2 text-3xl font-bold text-slate-900">{totals.available}</p>
+          <p className="tabular-nums mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+            {totals.available}
+          </p>
           <p className="mt-1 text-xs text-slate-500">
-            of {totals.equipment} instruments across {totals.departments} depts
+            of {totals.equipment} instruments across {totals.departments} departments
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium uppercase tracking-wider">Active Bookings</span>
-            <CalendarCheck className="h-4 w-4 text-indigo-600" />
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="flex items-center justify-between text-slate-600">
+            <span className="text-xs font-medium">Active bookings</span>
+            <CalendarCheck className="h-4 w-4 text-blue-700" />
           </div>
-          <p className="mt-2 text-3xl font-bold text-slate-900">{totals.active_bookings}</p>
+          <p className="tabular-nums mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+            {totals.active_bookings}
+          </p>
           <p className="mt-1 text-xs text-slate-500">
-            {totals.confirmed_bookings} confirmed • {totals.checked_out_bookings} checked out
+            {totals.confirmed_bookings} confirmed, {totals.checked_out_bookings} checked out
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium uppercase tracking-wider">Overdue</span>
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="flex items-center justify-between text-slate-600">
+            <span className="text-xs font-medium">Overdue loans</span>
             <AlertTriangle className="h-4 w-4 text-rose-600" />
           </div>
-          <p className="mt-2 text-3xl font-bold text-rose-600">{totals.overdue_bookings}</p>
-          <p className="mt-1 text-xs text-slate-500">Flagged automatically past due time</p>
+          <p className="tabular-nums mt-2 text-3xl font-semibold tracking-tight text-rose-600">
+            {totals.overdue_bookings}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">Past scheduled return time</p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium uppercase tracking-wider">Maintenance / Damage</span>
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="flex items-center justify-between text-slate-600">
+            <span className="text-xs font-medium">Under maintenance</span>
             <Wrench className="h-4 w-4 text-amber-600" />
           </div>
-          <p className="mt-2 text-3xl font-bold text-slate-900">{totals.maintenance}</p>
+          <p className="tabular-nums mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+            {totals.maintenance}
+          </p>
           <p className="mt-1 text-xs text-slate-500">
             {totals.open_damage_reports} open damage reports
           </p>
@@ -148,9 +156,9 @@ export function DashboardPage({
             </div>
             <button
               onClick={() => onNavigate('catalog')}
-              className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+              className="text-xs font-medium text-blue-700 hover:text-blue-800 hover:underline"
             >
-              Filter Catalog →
+              Filter catalog
             </button>
           </div>
           <div className="overflow-x-auto">
@@ -198,9 +206,9 @@ export function DashboardPage({
             <h2 className="text-base font-semibold text-slate-900">Upcoming & Active</h2>
             <button
               onClick={() => onNavigate(isStaff ? 'tech-desk' : 'my-bookings')}
-              className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+              className="text-xs font-medium text-blue-700 hover:text-blue-800 hover:underline"
             >
-              See all →
+              View all
             </button>
           </div>
           {upcoming_bookings.length === 0 ? (
