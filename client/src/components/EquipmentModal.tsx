@@ -97,12 +97,12 @@ export function EquipmentModal({ departments, editing, onClose, onSaved }: Equip
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#18221e]/60 p-4">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-md bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-indigo-600">
+          <div className="flex items-center gap-2 text-[#c2410c]">
             <Cpu className="h-5 w-5" />
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="text-lg font-bold text-[#161b19]">
               {editing ? 'Edit Instrument' : 'Add New Instrument'}
             </h2>
           </div>
@@ -110,7 +110,7 @@ export function EquipmentModal({ departments, editing, onClose, onSaved }: Equip
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+            className="rounded p-1 text-slate-400 hover:bg-[#e9e9e2] hover:text-slate-700"
           >
             <X className="h-5 w-5" />
           </button>
@@ -126,7 +126,7 @@ export function EquipmentModal({ departments, editing, onClose, onSaved }: Equip
                 value={assetTag}
                 onChange={(e) => setAssetTag(e.target.value)}
                 placeholder="ECE-RPI-010"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
+                className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm disabled:bg-[#e9e9e2]"
               />
             </div>
             <div>
@@ -134,7 +134,7 @@ export function EquipmentModal({ departments, editing, onClose, onSaved }: Equip
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as EquipmentCategory)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm"
               >
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -152,7 +152,7 @@ export function EquipmentModal({ departments, editing, onClose, onSaved }: Equip
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Raspberry Pi 5 (8GB) Starter Kit"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm"
             />
           </div>
 
@@ -162,7 +162,7 @@ export function EquipmentModal({ departments, editing, onClose, onSaved }: Equip
               required
               value={labId}
               onChange={(e) => setLabId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm"
             >
               {allLabs.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -179,7 +179,7 @@ export function EquipmentModal({ departments, editing, onClose, onSaved }: Equip
                 required
                 value={model}
                 onChange={(e) => setModel(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -188,7 +188,7 @@ export function EquipmentModal({ departments, editing, onClose, onSaved }: Equip
                 required
                 value={serialNumber}
                 onChange={(e) => setSerialNumber(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm"
               />
             </div>
           </div>
@@ -199,7 +199,7 @@ export function EquipmentModal({ departments, editing, onClose, onSaved }: Equip
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as EquipmentStatus)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm"
               >
                 <option value="available">Available</option>
                 <option value="maintenance">Maintenance</option>
@@ -211,7 +211,7 @@ export function EquipmentModal({ departments, editing, onClose, onSaved }: Equip
               <select
                 value={condition}
                 onChange={(e) => setCondition(e.target.value as EquipmentCondition)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm"
               >
                 <option value="excellent">Excellent</option>
                 <option value="good">Good</option>
@@ -229,12 +229,12 @@ export function EquipmentModal({ departments, editing, onClose, onSaved }: Equip
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm"
             />
           </div>
 
           {error && (
-            <div className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 ring-1 ring-rose-200">
+            <div className="rounded bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 ring-1 ring-rose-200">
               {error}
             </div>
           )}
@@ -243,14 +243,14 @@ export function EquipmentModal({ departments, editing, onClose, onSaved }: Equip
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+              className="rounded border border-[#c4c4ba] px-4 py-2 text-sm font-medium text-slate-700"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="rounded bg-[#c2410c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#9a3412] disabled:opacity-50"
             >
               {submitting ? 'Saving...' : editing ? 'Save Changes' : 'Add Instrument'}
             </button>

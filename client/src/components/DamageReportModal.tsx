@@ -40,18 +40,18 @@ export function DamageReportModal({ equipmentList, onClose, onCreated }: DamageR
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#18221e]/60 p-4">
+      <div className="w-full max-w-md rounded-md bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-start justify-between">
           <div className="flex items-center gap-2 text-amber-600">
             <Wrench className="h-5 w-5" />
-            <h2 className="text-lg font-bold text-slate-900">Log Damage Report</h2>
+            <h2 className="text-lg font-bold text-[#161b19]">Log Damage Report</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+            className="rounded p-1 text-slate-400 hover:bg-[#e9e9e2] hover:text-slate-700"
           >
             <X className="h-5 w-5" />
           </button>
@@ -64,7 +64,7 @@ export function DamageReportModal({ equipmentList, onClose, onCreated }: DamageR
               required
               value={equipmentId}
               onChange={(e) => setEquipmentId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm"
             >
               {equipmentList.map((eq) => (
                 <option key={eq.id} value={eq.id}>
@@ -79,7 +79,7 @@ export function DamageReportModal({ equipmentList, onClose, onCreated }: DamageR
             <select
               value={severity}
               onChange={(e) => setSeverity(e.target.value as DamageSeverity)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm"
             >
               <option value="minor">Minor (keeps available unless quarantined)</option>
               <option value="moderate">Moderate (auto-quarantines to Maintenance)</option>
@@ -94,7 +94,7 @@ export function DamageReportModal({ equipmentList, onClose, onCreated }: DamageR
                 type="checkbox"
                 checked={quarantine}
                 onChange={(e) => setQuarantine(e.target.checked)}
-                className="rounded border-slate-300"
+                className="rounded border-[#c4c4ba]"
               />
               Quarantine instrument to Maintenance anyway
             </label>
@@ -108,12 +108,12 @@ export function DamageReportModal({ equipmentList, onClose, onCreated }: DamageR
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What happened and what needs repair?"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm"
             />
           </div>
 
           {error && (
-            <div className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 ring-1 ring-rose-200">
+            <div className="rounded bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 ring-1 ring-rose-200">
               {error}
             </div>
           )}
@@ -122,14 +122,14 @@ export function DamageReportModal({ equipmentList, onClose, onCreated }: DamageR
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+              className="rounded border border-[#c4c4ba] px-4 py-2 text-sm font-medium text-slate-700"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="rounded bg-[#c2410c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#9a3412] disabled:opacity-50"
             >
               {submitting ? 'Submitting...' : 'Submit Report'}
             </button>

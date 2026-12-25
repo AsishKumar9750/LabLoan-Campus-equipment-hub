@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import type { Booking, DamageSeverity } from '../types';
@@ -15,6 +15,14 @@ export function ReturnModal({ booking, onClose, onReturned }: ReturnModalProps) 
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,16 +56,26 @@ export function ReturnModal({ booking, onClose, onReturned }: ReturnModalProps) 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#18221e]/60 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="return-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-md rounded-md bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-start justify-between">
           <div>
-            <div className="flex items-center gap-2 text-emerald-600">
-              <CheckCircle2 className="h-5 w-5" />
-              <span className="text-xs font-semibold uppercase tracking-wider">Process Return</span>
-            </div>
-            <h2 className="mt-1 text-lg font-bold text-slate-900">{booking.equipment_name}</h2>
-            <p className="text-xs text-slate-500">
+            <h2
+              id="return-modal-title"
+              className="flex items-center gap-2 text-lg font-bold text-[#161b19]"
+            >
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+              <span>Return {booking.equipment_name}</span>
+            </h2>
+            <p className="mt-1 text-xs text-[#525956]">
               Borrower: {booking.user_name} ({booking.asset_tag})
             </p>
           </div>
@@ -65,7 +83,7 @@ export function ReturnModal({ booking, onClose, onReturned }: ReturnModalProps) 
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+            className="rounded p-1 text-slate-400 hover:bg-[#e9e9e2] hover:text-slate-700"
           >
             <X className="h-5 w-5" />
           </button>
@@ -79,7 +97,7 @@ export function ReturnModal({ booking, onClose, onReturned }: ReturnModalProps) 
             <select
               value={condition}
               onChange={(e) => setCondition(e.target.value as typeof condition)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm focus:border-[#c2410c] focus:outline-none"
             >
               <option value="good">Good — ready for next booking</option>
               <option value="minor_wear">Minor Wear — usable</option>
@@ -96,7 +114,7 @@ export function ReturnModal({ booking, onClose, onReturned }: ReturnModalProps) 
               <select
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value as DamageSeverity)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm focus:border-[#c2410c] focus:outline-none"
               >
                 <option value="minor">Minor</option>
                 <option value="moderate">Moderate</option>
@@ -106,7 +124,7 @@ export function ReturnModal({ booking, onClose, onReturned }: ReturnModalProps) 
           )}
 
           {(condition === 'damaged' || condition === 'lost') && (
-            <div className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200">
+            <div className="flex items-start gap-2 rounded bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
               <span>
                 {condition === 'damaged'
@@ -126,12 +144,12 @@ export function ReturnModal({ booking, onClose, onReturned }: ReturnModalProps) 
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Describe scratches, missing cables, calibration issues, etc."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm focus:border-[#c2410c] focus:outline-none"
             />
           </div>
 
           {error && (
-            <div className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 ring-1 ring-rose-200">
+            <div className="rounded bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 ring-1 ring-rose-200">
               {error}
             </div>
           )}
@@ -140,14 +158,14 @@ export function ReturnModal({ booking, onClose, onReturned }: ReturnModalProps) 
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded border border-[#c4c4ba] px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f2ee]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="rounded bg-[#c2410c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#9a3412] disabled:opacity-50"
             >
               {submitting ? 'Saving...' : 'Complete Return'}
             </button>

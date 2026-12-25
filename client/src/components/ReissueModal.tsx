@@ -85,7 +85,7 @@ export function ReissueModal({ booking, onClose, onReissued }: ReissueModalProps
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#18221e]/60 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="reissue-modal-title"
@@ -93,19 +93,17 @@ export function ReissueModal({ booking, onClose, onReissued }: ReissueModalProps
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+      <div className="w-full max-w-md rounded-md bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-start justify-between">
           <div>
-            <div className="flex items-center gap-2 text-indigo-600">
-              <RefreshCw className="h-5 w-5" />
-              <span className="text-xs font-semibold uppercase tracking-wider">
-                Reissue / Extend Loan
-              </span>
-            </div>
-            <h2 id="reissue-modal-title" className="mt-1 text-lg font-bold text-slate-900">
-              {booking.equipment_name}
+            <h2
+              id="reissue-modal-title"
+              className="flex items-center gap-2 text-lg font-bold text-[#161b19]"
+            >
+              <RefreshCw className="h-5 w-5 shrink-0 text-[#c2410c]" />
+              <span>Reissue {booking.equipment_name}</span>
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[#525956]">
               {booking.user_name} • {booking.asset_tag}
               {booking.reissued_count ? ` • Reissued ×${booking.reissued_count}` : ''}
             </p>
@@ -114,13 +112,13 @@ export function ReissueModal({ booking, onClose, onReissued }: ReissueModalProps
             type="button"
             onClick={onClose}
             aria-label="Close reissue modal"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded p-1 text-slate-400 hover:bg-[#e9e9e2] hover:text-slate-700"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mb-4 rounded-xl bg-slate-50 px-3 py-2.5 text-xs text-slate-600 ring-1 ring-slate-200/70">
+        <div className="mb-4 rounded bg-[#f2f2ee] px-3 py-2.5 text-xs text-slate-600 ring-1 ring-slate-200/70">
           <span className="font-medium text-slate-800">Current due time:</span>{' '}
           {new Date(booking.end_time).toLocaleString()}
           {booking.is_overdue && (
@@ -139,7 +137,7 @@ export function ReissueModal({ booking, onClose, onReissued }: ReissueModalProps
                   key={p.hours}
                   type="button"
                   onClick={() => applyPreset(p.hours)}
-                  className="rounded-lg border border-indigo-200 bg-indigo-50/60 px-2.5 py-1 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100"
+                  className="rounded border border-orange-300 bg-orange-50/60 px-2.5 py-1 text-xs font-medium text-[#9a3412] transition hover:bg-orange-100"
                 >
                   {p.label}
                 </button>
@@ -160,7 +158,7 @@ export function ReissueModal({ booking, onClose, onReissued }: ReissueModalProps
               type="datetime-local"
               value={newEndTime}
               onChange={(e) => setNewEndTime(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm focus:border-[#c2410c] focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20"
             />
           </div>
 
@@ -174,11 +172,11 @@ export function ReissueModal({ booking, onClose, onReissued }: ReissueModalProps
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g., Approved lab extension for final demo"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm focus:border-[#c2410c] focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20"
             />
           </div>
 
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-[#525956]">
             Reissuing automatically clears the overdue flag and checks for overlapping bookings up
             to the new return time (max 14 days from now).
           </p>
@@ -186,7 +184,7 @@ export function ReissueModal({ booking, onClose, onReissued }: ReissueModalProps
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-lg bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700 ring-1 ring-rose-200"
+              className="flex items-start gap-2 rounded bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700 ring-1 ring-rose-200"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
@@ -197,14 +195,14 @@ export function ReissueModal({ booking, onClose, onReissued }: ReissueModalProps
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded border border-[#c4c4ba] px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f2ee]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded bg-[#c2410c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#9a3412] disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${submitting ? 'animate-spin' : ''}`} />
               {submitting ? 'Reissuing...' : 'Confirm Reissue'}

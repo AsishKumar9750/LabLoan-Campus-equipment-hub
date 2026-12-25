@@ -150,7 +150,7 @@ function LabLoanShell() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-[#f2f2ee] text-[#161b19]">
         <div className="text-sm font-medium text-slate-500">Loading LabLoan...</div>
       </div>
     );

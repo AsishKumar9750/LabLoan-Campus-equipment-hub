@@ -1,33 +1,33 @@
 import React from 'react';
 
 const STYLES: Record<string, string> = {
-  available: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  returned: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  excellent: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  good: 'bg-teal-50 text-teal-700 ring-teal-200',
-  resolved: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+  available: 'bg-emerald-50 text-emerald-800 border-emerald-300',
+  returned: 'bg-emerald-50 text-emerald-800 border-emerald-300',
+  excellent: 'bg-emerald-50 text-emerald-800 border-emerald-300',
+  good: 'bg-teal-50 text-teal-800 border-teal-300',
+  resolved: 'bg-emerald-50 text-emerald-800 border-emerald-300',
 
-  confirmed: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
-  in_repair: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
+  confirmed: 'bg-blue-50 text-blue-800 border-blue-300',
+  in_repair: 'bg-blue-50 text-blue-800 border-blue-300',
 
-  pending: 'bg-sky-50 text-sky-800 ring-sky-200',
-  rejected: 'bg-rose-50 text-rose-700 ring-rose-200',
+  pending: 'bg-sky-50 text-sky-900 border-sky-300',
+  rejected: 'bg-red-50 text-red-800 border-red-300',
 
-  checked_out: 'bg-amber-50 text-amber-800 ring-amber-200',
-  minor_wear: 'bg-amber-50 text-amber-800 ring-amber-200',
-  minor: 'bg-amber-50 text-amber-800 ring-amber-200',
-  moderate: 'bg-orange-50 text-orange-800 ring-orange-200',
+  checked_out: 'bg-amber-50 text-amber-900 border-amber-300',
+  minor_wear: 'bg-amber-50 text-amber-900 border-amber-300',
+  minor: 'bg-amber-50 text-amber-900 border-amber-300',
+  moderate: 'bg-orange-50 text-orange-900 border-orange-300',
 
-  overdue: 'bg-rose-100 text-rose-800 ring-rose-300 font-semibold',
-  maintenance: 'bg-rose-50 text-rose-700 ring-rose-200',
-  damaged: 'bg-rose-50 text-rose-700 ring-rose-200',
-  severe: 'bg-rose-100 text-rose-800 ring-rose-300',
-  open: 'bg-rose-50 text-rose-700 ring-rose-200',
-  at_risk: 'bg-orange-100 text-orange-800 ring-orange-300 font-semibold',
+  overdue: 'bg-red-100 text-red-900 border-red-400 font-semibold',
+  maintenance: 'bg-red-50 text-red-800 border-red-300',
+  damaged: 'bg-red-50 text-red-800 border-red-300',
+  severe: 'bg-red-100 text-red-900 border-red-400 font-semibold',
+  open: 'bg-red-50 text-red-800 border-red-300',
+  at_risk: 'bg-orange-100 text-orange-900 border-orange-400 font-semibold',
 
-  retired: 'bg-slate-100 text-slate-700 ring-slate-300',
-  cancelled: 'bg-slate-100 text-slate-600 ring-slate-200',
-  lost: 'bg-slate-800 text-white ring-slate-700',
+  retired: 'bg-[#e9e9e2] text-[#3f4643] border-[#c4c4ba]',
+  cancelled: 'bg-[#f2f2ee] text-[#525956] border-[#d4d4cb]',
+  lost: 'bg-[#18221e] text-[#f2f2ee] border-[#18221e]',
 };
 
 const LABELS: Record<string, string> = {
@@ -42,13 +42,13 @@ const LABELS: Record<string, string> = {
 
 export function StatusBadge({ status, label }: { status: string; label?: string }) {
   const key = status.toLowerCase();
-  const cls = STYLES[key] || 'bg-slate-100 text-slate-700 ring-slate-200';
+  const cls = STYLES[key] || 'bg-[#e9e9e2] text-[#161b19] border-[#c4c4ba]';
   const text =
     label || LABELS[key] || key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset whitespace-nowrap ${cls}`}
+      className={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-medium leading-4 whitespace-nowrap ${cls}`}
     >
       {text}
     </span>

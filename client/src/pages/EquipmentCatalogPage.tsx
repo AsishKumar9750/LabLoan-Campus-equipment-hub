@@ -63,16 +63,21 @@ export function EquipmentCatalogPage({
   }, [equipment, query, departmentId, labId, category, status]);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Equipment Catalog</h1>
-        <p className="text-sm text-slate-500">
-          Search and book lab instruments across all college departments.
-        </p>
+    <div className="space-y-5">
+      <div className="flex flex-col justify-between gap-2 border-b border-[#d4d4cb] pb-4 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-[#161b19]">Equipment Catalog</h1>
+          <p className="mt-0.5 text-sm text-[#525956]">
+            Search and book lab instruments across all college departments.
+          </p>
+        </div>
+        <span className="font-mono text-xs tabular-nums text-[#525956]">
+          {filtered.length} / {equipment.length} items
+        </span>
       </div>
 
       {toast && (
-        <div className="flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">
+        <div className="flex items-center justify-between rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-900">
           <span>{toast}</span>
           <button onClick={() => setToast(null)} className="text-xs underline">
             Dismiss
@@ -80,15 +85,15 @@ export function EquipmentCatalogPage({
         </div>
       )}
 
-      {/* Filters */}
-      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
+      {/* Flat hairline filter bar */}
+      <div className="grid grid-cols-1 gap-2.5 rounded-md border border-[#d4d4cb] bg-white p-3 sm:grid-cols-2 lg:grid-cols-5">
         <div className="relative lg:col-span-2">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#525956]" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search Raspberry Pi, LiDAR, camera, tag..."
-            className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded border border-[#c4c4ba] bg-[#f7f7f3] py-1.5 pl-8 pr-3 text-sm text-[#161b19] placeholder:text-[#6e7470] focus:border-[#c2410c] focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -99,7 +104,7 @@ export function EquipmentCatalogPage({
             setLabId('');
           }}
           aria-label="Filter by department"
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+          className="rounded border border-[#c4c4ba] bg-white px-2.5 py-1.5 text-sm text-[#161b19] focus:border-[#c2410c] focus:outline-none"
         >
           <option value="">All Departments</option>
           {departments.map((d) => (
@@ -113,7 +118,7 @@ export function EquipmentCatalogPage({
           value={labId}
           onChange={(e) => setLabId(e.target.value)}
           aria-label="Filter by lab"
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+          className="rounded border border-[#c4c4ba] bg-white px-2.5 py-1.5 text-sm text-[#161b19] focus:border-[#c2410c] focus:outline-none"
         >
           <option value="">All Labs</option>
           {labsForDept.map((l) => (
@@ -128,7 +133,7 @@ export function EquipmentCatalogPage({
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             aria-label="Filter by category"
-            className="rounded-lg border border-slate-300 px-2 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            className="rounded border border-[#c4c4ba] bg-white px-2 py-1.5 text-sm text-[#161b19] focus:border-[#c2410c] focus:outline-none"
           >
             {CATEGORIES.map((c) => (
               <option key={c || 'all'} value={c}>
@@ -140,7 +145,7 @@ export function EquipmentCatalogPage({
             value={status}
             onChange={(e) => setStatus(e.target.value)}
             aria-label="Filter by status"
-            className="rounded-lg border border-slate-300 px-2 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            className="rounded border border-[#c4c4ba] bg-white px-2 py-1.5 text-sm text-[#161b19] focus:border-[#c2410c] focus:outline-none"
           >
             <option value="">Status</option>
             <option value="available">Available</option>
@@ -151,28 +156,41 @@ export function EquipmentCatalogPage({
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-48 animate-pulse rounded-2xl bg-slate-200" />
+            <div key={i} className="h-44 animate-pulse rounded-md border border-[#d4d4cb] bg-white" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <p className="text-sm font-medium text-slate-600">No instruments match your filters.</p>
+        <div className="rounded-md border border-dashed border-[#b9b9ae] bg-white p-12 text-center">
+          <p className="text-sm font-medium text-[#161b19]">No instruments match your filters.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setQuery('');
+              setDepartmentId('');
+              setLabId('');
+              setCategory('');
+              setStatus('');
+            }}
+            className="mt-3 rounded border border-[#c4c4ba] bg-[#f2f2ee] px-3 py-1.5 text-xs font-medium text-[#161b19] hover:bg-[#e9e9e2]"
+          >
+            Clear filters
+          </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-200 hover:shadow-md"
+              className="flex flex-col justify-between rounded-md border border-[#d4d4cb] bg-white p-4 transition-colors hover:border-[#9e9e93]"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-700">
+                  <span className="rounded border border-[#c4c4ba] bg-[#e9e9e2] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#161b19]">
                     {item.asset_tag}
                   </span>
-                  <div className="flex gap-1">
+                  <div className="flex flex-wrap justify-end gap-1">
                     {item.is_currently_overdue && <StatusBadge status="overdue" />}
                     <StatusBadge status={item.status} />
                   </div>
@@ -180,42 +198,48 @@ export function EquipmentCatalogPage({
 
                 <button
                   onClick={() => onSelectEquipment(item.id)}
-                  className="mt-3 block text-left text-base font-bold text-slate-900 hover:text-indigo-600"
+                  className="mt-2.5 block text-left text-[15px] font-bold text-[#161b19] hover:text-[#c2410c]"
                 >
                   {item.name}
                 </button>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-[#525956]">
                   {item.category} • {item.model}
                 </p>
-                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#3e4441]">
                   {item.description}
                 </p>
 
-                <div className="mt-3 space-y-1 text-xs text-slate-500">
+                <div className="mt-3 space-y-1 text-xs text-[#525956]">
                   <p className="flex items-center gap-1.5">
-                    <Building2 className="h-3.5 w-3.5 text-slate-400" />
-                    {item.department_code} — {item.department_name}
+                    <Building2 className="h-3.5 w-3.5 shrink-0 text-[#6e7470]" />
+                    <span className="font-mono text-[11px] font-semibold text-[#161b19]">
+                      {item.department_code}
+                    </span>
+                    <span>— {item.department_name}</span>
                   </p>
                   <p className="flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                    {item.lab_name} ({item.lab_room})
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-[#6e7470]" />
+                    <span>
+                      {item.lab_name}{' '}
+                      <span className="font-mono text-[11px]">({item.lab_room})</span>
+                    </span>
                   </p>
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+              <div className="mt-4 flex items-center justify-between border-t border-[#e5e5dd] pt-3">
                 <StatusBadge status={item.condition} />
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                   <button
                     onClick={() => onSelectEquipment(item.id)}
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="rounded border border-[#c4c4ba] bg-white px-2.5 py-1 text-xs font-medium text-[#161b19] hover:bg-[#f2f2ee]"
                   >
                     Details
                   </button>
                   <button
                     disabled={item.status !== 'available'}
                     onClick={() => setBookingTarget(item)}
-                    className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                    className="rounded bg-[#c2410c] px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#9a3412] disabled:cursor-not-allowed disabled:bg-[#e9e9e2] disabled:text-[#525956]"
                   >
                     Book
                   </button>

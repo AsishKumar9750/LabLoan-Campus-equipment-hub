@@ -95,7 +95,7 @@ const MEMBER_DEMO_ACCOUNTS: DemoAccount[] = [
     password: 'password123',
     scope: 'STU-2026-147',
     icon: User,
-    chipClass: 'bg-indigo-50 text-indigo-700',
+    chipClass: 'bg-orange-50 text-[#9a3412]',
   },
 ];
 
@@ -261,7 +261,7 @@ export function LoginPage() {
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div
-              className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
+              className={`flex h-10 w-10 items-center justify-center rounded transition-colors ${
                 isAdminPortal ? 'bg-amber-400 text-slate-950' : 'bg-blue-700 text-white'
               }`}
             >
@@ -270,7 +270,7 @@ export function LoginPage() {
             <div>
               <span
                 className={`block text-lg font-semibold leading-tight tracking-tight ${
-                  isAdminPortal ? 'text-white' : 'text-slate-900'
+                  isAdminPortal ? 'text-white' : 'text-[#161b19]'
                 }`}
               >
                 LabLoan
@@ -287,10 +287,10 @@ export function LoginPage() {
           <div
             role="tablist"
             aria-label="Choose login portal"
-            className={`inline-flex rounded-xl border p-1 ${
+            className={`inline-flex rounded border p-1 ${
               isAdminPortal
                 ? 'border-white/15 bg-white/10'
-                : 'border-slate-200 bg-white shadow-xs'
+                : 'border-[#d4d4cb] bg-white shadow-xs'
             }`}
           >
             <button
@@ -299,12 +299,12 @@ export function LoginPage() {
               aria-selected={portal === 'member'}
               disabled={isBusy}
               onClick={() => switchPortal('member')}
-              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-60 ${
+              className={`inline-flex items-center gap-2 rounded px-4 py-2 text-sm font-medium transition disabled:opacity-60 ${
                 portal === 'member'
                   ? 'bg-blue-700 text-white shadow-xs'
                   : isAdminPortal
                     ? 'text-slate-200 hover:bg-white/10'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    : 'text-slate-600 hover:bg-[#e9e9e2]'
               }`}
             >
               <User className="h-4 w-4" />
@@ -316,12 +316,12 @@ export function LoginPage() {
               aria-selected={portal === 'admin'}
               disabled={isBusy}
               onClick={() => switchPortal('admin')}
-              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-60 ${
+              className={`inline-flex items-center gap-2 rounded px-4 py-2 text-sm font-medium transition disabled:opacity-60 ${
                 portal === 'admin'
                   ? 'bg-amber-400 text-slate-950 shadow-xs'
                   : isAdminPortal
                     ? 'text-slate-200 hover:bg-white/10'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    : 'text-slate-600 hover:bg-[#e9e9e2]'
               }`}
             >
               <ShieldCheck className="h-4 w-4" />
@@ -332,16 +332,16 @@ export function LoginPage() {
 
         {/* Main split surface */}
         <div
-          className={`grid overflow-hidden rounded-2xl border shadow-sm lg:grid-cols-[1.05fr_0.95fr] ${
+          className={`grid overflow-hidden rounded-md border  lg:grid-cols-[1.05fr_0.95fr] ${
             isAdminPortal
               ? 'border-white/15 bg-white/[0.04]'
-              : 'border-slate-200 bg-white'
+              : 'border-[#d4d4cb] bg-white'
           }`}
         >
           {/* Left: Auth form */}
           <div className="bg-white p-5 sm:p-10">
             <div className="mb-6">
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+              <h1 className="text-2xl font-semibold tracking-tight text-[#161b19]">
                 {isAdminPortal
                   ? 'Admin console sign in'
                   : isRegister
@@ -358,7 +358,7 @@ export function LoginPage() {
             </div>
 
             {!isAdminPortal && (
-              <div className="mb-6 flex gap-5 border-b border-slate-200 text-sm">
+              <div className="mb-6 flex gap-5 border-b border-[#d4d4cb] text-sm">
                 <button
                   type="button"
                   disabled={isBusy}
@@ -367,7 +367,7 @@ export function LoginPage() {
                   className={`border-b-2 pb-2.5 font-medium transition disabled:opacity-60 ${
                     memberMode === 'login'
                       ? 'border-blue-700 text-blue-700'
-                      : 'border-transparent text-slate-500 hover:text-slate-800'
+                      : 'border-transparent text-[#525956] hover:text-slate-800'
                   }`}
                 >
                   Sign in
@@ -380,7 +380,7 @@ export function LoginPage() {
                   className={`border-b-2 pb-2.5 font-medium transition disabled:opacity-60 ${
                     memberMode === 'register'
                       ? 'border-blue-700 text-blue-700'
-                      : 'border-transparent text-slate-500 hover:text-slate-800'
+                      : 'border-transparent text-[#525956] hover:text-slate-800'
                   }`}
                 >
                   Student sign up
@@ -405,7 +405,7 @@ export function LoginPage() {
                       value={regName}
                       onChange={(e) => setRegName(e.target.value)}
                       placeholder="Jordan Lee"
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                      className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm text-[#161b19] focus:border-blue-600 focus:outline-none"
                     />
                   </div>
                   <div>
@@ -413,14 +413,14 @@ export function LoginPage() {
                       htmlFor="reg-student-id"
                       className="mb-1 block text-xs font-medium text-slate-700"
                     >
-                      Student ID <span className="text-slate-500">(optional)</span>
+                      Student ID <span className="text-[#525956]">(optional)</span>
                     </label>
                     <input
                       id="reg-student-id"
                       value={regStudentId}
                       onChange={(e) => setRegStudentId(e.target.value)}
                       placeholder="STU-2026-105"
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                      className="w-full rounded border border-[#c4c4ba] px-3 py-2 text-sm text-[#161b19] focus:border-blue-600 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -441,7 +441,7 @@ export function LoginPage() {
                   value={emailValue}
                   onChange={(e) => setEmailValue(e.target.value)}
                   placeholder={isAdminPortal ? 'admin@labloan.edu' : 'you@labloan.edu'}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="w-full rounded border border-[#c4c4ba] px-3 py-2.5 text-sm text-[#161b19] focus:border-blue-600 focus:outline-none"
                 />
               </div>
 
@@ -462,7 +462,7 @@ export function LoginPage() {
                     value={passwordValue}
                     onChange={(e) => setPasswordValue(e.target.value)}
                     placeholder={isRegister ? 'At least 6 characters' : 'Enter your password'}
-                    className="w-full rounded-lg border border-slate-300 py-2.5 pl-3 pr-10 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded border border-[#c4c4ba] py-2.5 pl-3 pr-10 text-sm text-[#161b19] focus:border-blue-600 focus:outline-none"
                   />
                   <button
                     type="button"
@@ -470,7 +470,7 @@ export function LoginPage() {
                     aria-pressed={showPassword}
                     aria-controls="login-password"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-[#525956] hover:bg-[#e9e9e2] hover:text-slate-800"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -480,7 +480,7 @@ export function LoginPage() {
               {error && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 rounded-lg bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700 ring-1 ring-rose-200"
+                  className="flex items-start gap-2 rounded bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700 ring-1 ring-rose-200"
                 >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{error}</span>
@@ -490,9 +490,9 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={isBusy}
-                className={`inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition disabled:opacity-50 ${
+                className={`inline-flex w-full items-center justify-center gap-2 rounded px-4 py-2.5 text-sm font-medium transition disabled:opacity-50 ${
                   isAdminPortal
-                    ? 'bg-slate-900 text-white hover:bg-slate-800'
+                    ? 'bg-[#18221e] text-white hover:bg-slate-800'
                     : 'bg-blue-700 text-white hover:bg-blue-800'
                 }`}
               >
@@ -512,14 +512,14 @@ export function LoginPage() {
           <aside
             className={`flex flex-col justify-between p-7 sm:p-10 ${
               isAdminPortal
-                ? 'lab-grid-bg border-t border-white/10 bg-[#0b1722] text-white lg:border-l lg:border-t-0'
-                : 'border-t border-slate-200 bg-slate-50 text-slate-900 lg:border-l lg:border-t-0'
+                ? 'border-t border-white/10 bg-[#18221e] text-white lg:border-l lg:border-t-0'
+                : 'border-t border-[#d4d4cb] bg-[#f2f2ee] text-[#161b19] lg:border-l lg:border-t-0'
             }`}
           >
             <div>
               <h2
                 className={`text-sm font-semibold ${
-                  isAdminPortal ? 'text-white' : 'text-slate-900'
+                  isAdminPortal ? 'text-white' : 'text-[#161b19]'
                 }`}
               >
                 {isAdminPortal ? 'Dummy admin credentials' : 'Dummy student & technician credentials'}
@@ -543,11 +543,11 @@ export function LoginPage() {
                     return (
                       <div
                         key={acct.email}
-                        className="rounded-xl border border-white/15 bg-white/[0.04] p-3.5"
+                        className="rounded border border-white/15 bg-white/[0.04] p-3.5"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2.5">
-                            <span className={`rounded-lg p-1.5 ${acct.chipClass}`}>
+                            <span className={`rounded p-1.5 ${acct.chipClass}`}>
                               <Icon className="h-4 w-4" />
                             </span>
                             <div>
@@ -567,7 +567,7 @@ export function LoginPage() {
                           </button>
                         </div>
 
-                        <div className="mt-2.5 grid grid-cols-1 gap-1 rounded-lg bg-slate-950/60 px-2.5 py-2 font-mono text-[11px] text-slate-300">
+                        <div className="mt-2.5 grid grid-cols-1 gap-1 rounded bg-slate-950/60 px-2.5 py-2 font-mono text-[11px] text-slate-300">
                           <div>Email: {acct.email}</div>
                           <div>Pass: {acct.password}</div>
                         </div>
@@ -577,7 +577,7 @@ export function LoginPage() {
                             type="button"
                             disabled={isBusy}
                             onClick={() => fillAccount(acct)}
-                            className="rounded-lg border border-white/20 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:bg-white/10 disabled:opacity-50"
+                            className="rounded border border-white/20 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:bg-white/10 disabled:opacity-50"
                           >
                             Fill form
                           </button>
@@ -585,7 +585,7 @@ export function LoginPage() {
                             type="button"
                             disabled={isBusy}
                             onClick={() => void quickLogin(acct)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-amber-400 px-2.5 py-1 text-xs font-medium text-slate-950 transition hover:bg-amber-300 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded bg-amber-400 px-2.5 py-1 text-xs font-medium text-slate-950 transition hover:bg-amber-300 disabled:opacity-50"
                           >
                             {isThisLoading && <Loader2 className="h-3 w-3 animate-spin" />}
                             {isThisLoading ? 'Signing in...' : 'Sign in'}
@@ -596,9 +596,9 @@ export function LoginPage() {
                   })
                 ) : (
                   <>
-                    <div className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-600">
+                    <div className="rounded border border-[#d4d4cb] bg-white px-2.5 py-1.5 text-[11px] text-slate-600">
                       Shared password for all demo accounts:{' '}
-                      <code className="rounded bg-slate-100 px-1 py-0.5 font-mono font-semibold text-slate-800">
+                      <code className="rounded bg-[#e9e9e2] px-1 py-0.5 font-mono font-semibold text-slate-800">
                         password123
                       </code>
                     </div>
@@ -607,7 +607,7 @@ export function LoginPage() {
                       const groupAccounts = MEMBER_DEMO_ACCOUNTS.filter((a) => a.group === group);
                       return (
                         <div key={group}>
-                          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#525956]">
                             {group === 'technician' ? 'Lab Technicians' : 'Students'}
                           </p>
                           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -618,7 +618,7 @@ export function LoginPage() {
                               return (
                                 <div
                                   key={acct.email}
-                                  className="rounded-xl border border-slate-200 bg-white p-2.5"
+                                  className="rounded border border-[#d4d4cb] bg-white p-2.5"
                                 >
                                   <div className="flex items-start justify-between gap-1.5">
                                     <div className="flex min-w-0 items-center gap-2">
@@ -626,13 +626,13 @@ export function LoginPage() {
                                         <Icon className="h-3.5 w-3.5" />
                                       </span>
                                       <div className="min-w-0">
-                                        <p className="truncate text-xs font-semibold leading-tight text-slate-900">
+                                        <p className="truncate text-xs font-semibold leading-tight text-[#161b19]">
                                           {acct.name}{' '}
-                                          <span className="font-normal text-slate-500">
+                                          <span className="font-normal text-[#525956]">
                                             ({acct.roleLabel})
                                           </span>
                                         </p>
-                                        <p className="truncate text-[10px] text-slate-500">
+                                        <p className="truncate text-[10px] text-[#525956]">
                                           {acct.scope}
                                         </p>
                                       </div>
@@ -641,7 +641,7 @@ export function LoginPage() {
                                       type="button"
                                       onClick={() => void copyCredentials(acct)}
                                       aria-label={`Copy credentials for ${acct.name}`}
-                                      className="shrink-0 rounded p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                                      className="shrink-0 rounded p-1 text-slate-400 transition hover:bg-[#e9e9e2] hover:text-slate-700"
                                     >
                                       {isCopied ? (
                                         <Check className="h-3 w-3 text-emerald-500" />
@@ -651,7 +651,7 @@ export function LoginPage() {
                                     </button>
                                   </div>
 
-                                  <p className="mt-1.5 truncate rounded bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-slate-700">
+                                  <p className="mt-1.5 truncate rounded bg-[#f2f2ee] px-1.5 py-0.5 font-mono text-[10px] text-slate-700">
                                     {acct.email}
                                   </p>
 
@@ -660,7 +660,7 @@ export function LoginPage() {
                                       type="button"
                                       disabled={isBusy}
                                       onClick={() => fillAccount(acct)}
-                                      className="flex-1 rounded-md border border-slate-300 px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                                      className="flex-1 rounded-md border border-[#c4c4ba] px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-[#f2f2ee] disabled:opacity-50"
                                     >
                                       Fill
                                     </button>

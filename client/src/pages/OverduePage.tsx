@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, Building2, CheckCircle2, Clock, RefreshCw } from 'lucide-react';
+import { CheckCircle2, RefreshCw } from 'lucide-react';
 import type { Booking } from '../types';
 import { StatusBadge } from '../components/StatusBadge';
 import { ReturnModal } from '../components/ReturnModal';
@@ -27,43 +27,46 @@ export function OverduePage({ bookings, loading = false, onChanged }: OverduePag
   );
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Overdue Items</h1>
-        <p className="text-sm text-slate-500">
+    <div className="space-y-5">
+      <div className="border-b border-[#d4d4cb] pb-4">
+        <h1 className="text-xl font-bold tracking-tight text-[#161b19]">Overdue Items</h1>
+        <p className="mt-0.5 text-sm text-[#525956]">
           Process overdue returns or reissue/extend loans with automatic conflict checking.
         </p>
       </div>
 
-      {/* Summary KPI strip */}
+      {/* Ruled summary strip */}
       {!loading && overdue.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4">
-            <div className="flex items-center justify-between text-xs font-medium text-rose-800">
-              <span>Total Overdue</span>
-              <AlertTriangle className="h-4 w-4" />
-            </div>
-            <p className="tabular-nums mt-2 text-2xl font-semibold text-rose-900">{overdue.length}</p>
+        <div className="grid grid-cols-1 divide-y divide-[#d4d4cb] overflow-hidden rounded-md border border-[#d4d4cb] bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="bg-red-50/60 px-4 py-3">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-red-900">
+              Total Overdue
+            </span>
+            <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-red-950">
+              {overdue.length}
+            </p>
           </div>
-          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
-            <div className="flex items-center justify-between text-xs font-medium text-amber-800">
-              <span>Longest overdue</span>
-              <Clock className="h-4 w-4" />
-            </div>
-            <p className="tabular-nums mt-2 text-2xl font-semibold text-amber-950">{longestHours} hrs</p>
+          <div className="bg-amber-50/60 px-4 py-3">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-amber-900">
+              Longest overdue
+            </span>
+            <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-amber-950">
+              {longestHours} hrs
+            </p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-600">
-              <span>Affected departments</span>
-              <Building2 className="h-4 w-4" />
-            </div>
-            <p className="tabular-nums mt-2 text-2xl font-semibold text-slate-900">{affectedDepts}</p>
+          <div className="px-4 py-3">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#525956]">
+              Affected departments
+            </span>
+            <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#161b19]">
+              {affectedDepts}
+            </p>
           </div>
         </div>
       )}
 
       {message && (
-        <div className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">
+        <div className="flex items-center justify-between gap-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-900">
           <span>{message}</span>
           <button onClick={() => setMessage(null)} className="shrink-0 text-xs underline">
             Dismiss
@@ -72,70 +75,76 @@ export function OverduePage({ bookings, loading = false, onChanged }: OverduePag
       )}
 
       {loading ? (
-        <div className="h-48 animate-pulse rounded-2xl bg-slate-200" />
+        <div className="h-48 animate-pulse rounded-md border border-[#d4d4cb] bg-white" />
       ) : overdue.length === 0 ? (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-12 text-center">
-          <CheckCircle2 className="mx-auto mb-2 h-8 w-8 text-emerald-500" />
-          <p className="text-sm font-semibold text-emerald-900">All clear! Zero overdue items.</p>
-          <p className="mt-1 text-xs text-emerald-700">
+        <div className="rounded-md border border-emerald-300 bg-emerald-50/60 p-10 text-center">
+          <CheckCircle2 className="mx-auto mb-2 h-7 w-7 text-emerald-700" />
+          <p className="text-sm font-semibold text-emerald-950">All clear! Zero overdue items.</p>
+          <p className="mt-1 text-xs text-emerald-800">
             Every checked-out instrument is within its scheduled return window.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-rose-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-md border border-red-300 bg-white">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-rose-50 text-xs font-semibold uppercase tracking-wider text-rose-800">
+              <thead className="border-b border-red-200 bg-red-50 text-[11px] font-semibold uppercase tracking-wide text-red-900">
                 <tr>
-                  <th className="px-4 py-3">Instrument</th>
-                  <th className="px-4 py-3">Department / Lab</th>
-                  <th className="px-4 py-3">Borrower</th>
-                  <th className="px-4 py-3">Due Time</th>
-                  <th className="px-4 py-3">Overdue By</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-4 py-2.5">Instrument</th>
+                  <th className="px-4 py-2.5">Department / Lab</th>
+                  <th className="px-4 py-2.5">Borrower</th>
+                  <th className="px-4 py-2.5">Due Time</th>
+                  <th className="px-4 py-2.5">Overdue By</th>
+                  <th className="px-4 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e5e5dd]">
                 {overdue.map((b) => (
-                  <tr key={b.id} className="hover:bg-rose-50/20">
-                    <td className="px-4 py-3.5">
-                      <p className="font-semibold text-slate-900">{b.equipment_name}</p>
+                  <tr key={b.id} className="hover:bg-red-50/25">
+                    <td className="px-4 py-3">
+                      <p className="font-semibold text-[#161b19]">{b.equipment_name}</p>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono text-xs text-slate-500">{b.asset_tag}</span>
+                        <span className="rounded border border-[#c4c4ba] bg-[#e9e9e2] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#161b19]">
+                          {b.asset_tag}
+                        </span>
                         {b.reissued_count ? (
-                          <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-indigo-200">
+                          <span className="rounded border border-blue-300 bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-blue-800">
                             Reissued ×{b.reissued_count}
                           </span>
                         ) : null}
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-600">
-                      <span className="font-semibold">{b.department_code}</span> • {b.lab_name} (
-                      {b.lab_room})
+                    <td className="px-4 py-3 text-xs text-[#525956]">
+                      <span className="font-mono font-semibold text-[#161b19]">
+                        {b.department_code}
+                      </span>{' '}
+                      • {b.lab_name} (<span className="font-mono">{b.lab_room}</span>)
                     </td>
-                    <td className="px-4 py-3.5 text-xs">
-                      <p className="font-medium text-slate-900">{b.user_name}</p>
-                      <p className="text-slate-500">{b.user_email}</p>
-                      {b.student_id && <p className="text-[11px] text-slate-500">{b.student_id}</p>}
+                    <td className="px-4 py-3 text-xs">
+                      <p className="font-medium text-[#161b19]">{b.user_name}</p>
+                      <p className="text-[#525956]">{b.user_email}</p>
+                      {b.student_id && (
+                        <p className="font-mono text-[11px] text-[#525956]">{b.student_id}</p>
+                      )}
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-600">
+                    <td className="px-4 py-3 font-mono text-xs text-[#525956]">
                       {new Date(b.end_time).toLocaleString()}
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3">
                       <StatusBadge status="overdue" label={`${b.overdue_hours} hrs`} />
                     </td>
-                    <td className="px-4 py-3.5 text-right">
-                      <div className="inline-flex flex-wrap justify-end gap-2">
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex flex-wrap justify-end gap-1.5">
                         <button
                           onClick={() => setReissueTarget(b)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
+                          className="inline-flex items-center gap-1 rounded border border-blue-300 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800 transition-colors hover:bg-blue-100"
                         >
                           <RefreshCw className="h-3 w-3" />
                           Reissue
                         </button>
                         <button
                           onClick={() => setReturnTarget(b)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                          className="inline-flex items-center gap-1 rounded bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-emerald-800"
                         >
                           <CheckCircle2 className="h-3 w-3" />
                           Return

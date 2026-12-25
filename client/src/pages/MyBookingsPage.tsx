@@ -34,11 +34,11 @@ function BookingStepper({ status }: { status: Booking['status'] }) {
   if (status === 'cancelled') {
     return (
       <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
-        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-slate-600 ring-1 ring-slate-200">
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#e9e9e2] px-2 py-0.5 text-slate-600 ring-1 ring-slate-200">
           Requested
         </span>
         <span className="text-slate-300">→</span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-slate-600 ring-1 ring-slate-200">
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#e9e9e2] px-2 py-0.5 text-slate-600 ring-1 ring-slate-200">
           Cancelled
         </span>
       </div>
@@ -67,10 +67,10 @@ function BookingStepper({ status }: { status: Booking['status'] }) {
                 isCurrent
                   ? status === 'pending'
                     ? 'bg-sky-50 text-sky-800 ring-sky-200'
-                    : 'bg-indigo-50 text-indigo-700 ring-indigo-200'
+                    : 'bg-orange-50 text-[#9a3412] ring-orange-300'
                   : done
                     ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
-                    : 'bg-slate-50 text-slate-400 ring-slate-200'
+                    : 'bg-[#f2f2ee] text-[#525956] ring-slate-200'
               }`}
             >
               {done && idx < activeIdx && <Check className="h-3 w-3" />}
@@ -143,20 +143,20 @@ export function MyBookingsPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">My Bookings</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-2xl font-bold tracking-tight text-[#161b19]">My Bookings</h1>
+        <p className="text-sm text-[#525956]">
           Track pending approval requests, approved reservations, active pickups, overdue warnings,
           and past returns.
         </p>
       </div>
 
-      <div className="inline-flex flex-wrap rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-200">
+      <div className="inline-flex flex-wrap rounded bg-white p-1  ring-1 ring-slate-200">
         {(['pending', 'active', 'overdue', 'denied', 'history'] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`rounded-lg px-4 py-1.5 text-sm font-medium capitalize transition ${
-              tab === t ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'
+            className={`rounded px-4 py-1.5 text-sm font-medium capitalize transition ${
+              tab === t ? 'bg-[#c2410c] text-white' : 'text-slate-600 hover:bg-[#f2f2ee]'
             }`}
           >
             {t}
@@ -180,34 +180,34 @@ export function MyBookingsPage({
       </div>
 
       {error && (
-        <div className="rounded-xl bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 ring-1 ring-rose-200">
+        <div className="rounded bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 ring-1 ring-rose-200">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="h-48 animate-pulse rounded-2xl bg-slate-200" />
+        <div className="h-48 animate-pulse rounded-md bg-slate-200" />
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+        <div className="rounded-md border border-dashed border-[#c4c4ba] bg-white p-12 text-center">
           <CalendarCheck className="mx-auto mb-2 h-8 w-8 text-slate-300" />
-          <p className="text-sm text-slate-500">No bookings in this view.</p>
+          <p className="text-sm text-[#525956]">No bookings in this view.</p>
         </div>
       ) : (
         <div className="space-y-3">
           {filtered.map((b) => (
             <div
               key={b.id}
-              className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-start"
+              className="flex flex-col justify-between gap-4 rounded-md border border-[#d4d4cb] bg-white p-5  sm:flex-row sm:items-start"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => onSelectEquipment(b.equipment_id)}
-                    className="text-base font-bold text-slate-900 hover:text-indigo-600"
+                    className="text-base font-bold text-[#161b19] hover:text-[#c2410c]"
                   >
                     {b.equipment_name}
                   </button>
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-600">
+                  <span className="rounded bg-[#e9e9e2] px-1.5 py-0.5 font-mono text-xs text-slate-600">
                     {b.asset_tag}
                   </span>
                   {b.is_overdue && (
@@ -219,14 +219,14 @@ export function MyBookingsPage({
                 <p className="mt-1 text-xs font-medium text-slate-700">
                   {formatRange(b.start_time, b.end_time)}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[#525956]">
                   {b.department_code} • {b.lab_name} ({b.lab_room}) — {b.purpose}
                 </p>
 
                 <BookingStepper status={b.status} />
 
                 {b.status === 'rejected' && b.rejection_reason && (
-                  <p className="mt-2 rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 ring-1 ring-rose-200/80">
+                  <p className="mt-2 rounded bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 ring-1 ring-rose-200/80">
                     Denial reason: {b.rejection_reason}
                   </p>
                 )}
@@ -239,7 +239,7 @@ export function MyBookingsPage({
                   </p>
                 )}
                 {b.return_condition && (
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-[#525956]">
                     Returned condition: <span className="font-medium">{b.return_condition}</span>
                     {b.return_notes ? ` — ${b.return_notes}` : ''}
                   </p>
@@ -250,7 +250,7 @@ export function MyBookingsPage({
                 <button
                   disabled={busyId === b.id}
                   onClick={() => void handleCancel(b.id)}
-                  className="shrink-0 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                  className="shrink-0 rounded border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
                 >
                   {busyId === b.id ? 'Cancelling...' : 'Cancel Booking'}
                 </button>

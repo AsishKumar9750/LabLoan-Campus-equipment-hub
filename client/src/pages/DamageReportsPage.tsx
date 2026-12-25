@@ -66,40 +66,42 @@ export function DamageReportsPage({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+    <div className="space-y-5">
+      <div className="flex flex-col justify-between gap-3 border-b border-[#d4d4cb] pb-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Damage Reports</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-xl font-bold tracking-tight text-[#161b19]">Damage Reports</h1>
+          <p className="mt-0.5 text-sm text-[#525956]">
             Track damaged or lost instruments, quarantine status, and repair resolutions.
           </p>
         </div>
         <button
           onClick={() => setShowCreate(true)}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+          className="inline-flex items-center justify-center gap-1.5 rounded bg-[#c2410c] px-3.5 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#9a3412]"
         >
           <Plus className="h-4 w-4" /> Log Damage Report
         </button>
       </div>
 
       {message && (
-        <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">
+        <div className="rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-900">
           {message}
         </div>
       )}
       {error && (
-        <div className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 ring-1 ring-rose-200">
+        <div className="rounded-md border border-red-300 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-900">
           {error}
         </div>
       )}
 
-      <div className="inline-flex rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-200">
+      <div className="inline-flex rounded border border-[#d4d4cb] bg-white p-0.5">
         {(['all', 'open', 'in_repair', 'resolved'] as const).map((s) => (
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-medium capitalize transition ${
-              statusFilter === s ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'
+            className={`rounded px-3 py-1 text-xs font-medium capitalize transition-colors ${
+              statusFilter === s
+                ? 'bg-[#18221e] text-white'
+                : 'text-[#525956] hover:bg-[#f2f2ee] hover:text-[#161b19]'
             }`}
           >
             {s.replace('_', ' ')}
@@ -108,47 +110,47 @@ export function DamageReportsPage({
       </div>
 
       {loading ? (
-        <div className="h-48 animate-pulse rounded-2xl bg-slate-200" />
+        <div className="h-48 animate-pulse rounded-md border border-[#d4d4cb] bg-white" />
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <Wrench className="mx-auto mb-2 h-8 w-8 text-slate-300" />
-          <p className="text-sm text-slate-500">No damage reports found.</p>
+        <div className="rounded-md border border-dashed border-[#b9b9ae] bg-white p-10 text-center">
+          <Wrench className="mx-auto mb-2 h-7 w-7 text-[#949a96]" />
+          <p className="text-sm text-[#525956]">No damage reports found.</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-[#d4d4cb] overflow-hidden rounded-md border border-[#d4d4cb] bg-white">
           {filtered.map((r) => (
             <div
               key={r.id}
-              className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-start"
+              className="flex flex-col justify-between gap-4 p-4 hover:bg-[#f7f7f3] sm:flex-row sm:items-start"
             >
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-base font-bold text-slate-900">{r.equipment_name}</span>
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-600">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[15px] font-bold text-[#161b19]">{r.equipment_name}</span>
+                  <span className="rounded border border-[#c4c4ba] bg-[#e9e9e2] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#161b19]">
                     {r.asset_tag}
                   </span>
                   <StatusBadge status={r.severity} />
                   <StatusBadge status={r.status} />
                 </div>
-                <p className="mt-2 text-sm text-slate-700">{r.description}</p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-2 text-sm text-[#3e4441]">{r.description}</p>
+                <p className="mt-1 font-mono text-[11px] text-[#525956]">
                   {r.department_code} • {r.lab_name} • Reported by {r.reported_by_name} on{' '}
                   {new Date(r.created_at).toLocaleDateString()}
                 </p>
                 {r.resolution_notes && (
-                  <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs text-emerald-800">
+                  <p className="mt-2 rounded border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs text-emerald-900">
                     Resolution: {r.resolution_notes}
                   </p>
                 )}
               </div>
 
               {r.status !== 'resolved' && (
-                <div className="flex shrink-0 gap-2">
+                <div className="flex shrink-0 gap-1.5">
                   {r.status === 'open' && (
                     <button
                       disabled={submittingId === r.id}
                       onClick={() => void updateStatus(r, 'in_repair')}
-                      className="rounded-lg border border-indigo-200 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+                      className="rounded border border-blue-300 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800 hover:bg-blue-100 disabled:opacity-50"
                     >
                       Mark In Repair
                     </button>
@@ -160,7 +162,7 @@ export function DamageReportsPage({
                       setResolutionNotes('');
                       setRestoreEquipment(true);
                     }}
-                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    className="rounded bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
                   >
                     Resolve
                   </button>
@@ -184,10 +186,14 @@ export function DamageReportsPage({
       )}
 
       {resolving && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h2 className="text-lg font-bold text-slate-900">Resolve Damage Report</h2>
-            <p className="mt-1 text-xs text-slate-500">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18221e]/60 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md rounded-md border border-[#d4d4cb] bg-white p-5 shadow-xl">
+            <h2 className="text-base font-bold text-[#161b19]">Resolve Damage Report</h2>
+            <p className="mt-1 font-mono text-xs text-[#525956]">
               {resolving.equipment_name} ({resolving.asset_tag})
             </p>
             <textarea
@@ -195,14 +201,14 @@ export function DamageReportsPage({
               value={resolutionNotes}
               onChange={(e) => setResolutionNotes(e.target.value)}
               placeholder="Parts replaced, tested & calibrated..."
-              className="mt-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-3 w-full rounded border border-[#c4c4ba] bg-[#f7f7f3] px-3 py-2 text-sm text-[#161b19] focus:border-[#c2410c] focus:bg-white focus:outline-none"
             />
-            <label className="mt-3 flex items-center gap-2 text-xs text-slate-700">
+            <label className="mt-3 flex items-center gap-2 text-xs text-[#3e4441]">
               <input
                 type="checkbox"
                 checked={restoreEquipment}
                 onChange={(e) => setRestoreEquipment(e.target.checked)}
-                className="rounded border-slate-300"
+                className="rounded border-[#c4c4ba]"
               />
               Restore instrument to Available (if no other severe/moderate open reports remain)
             </label>
@@ -212,14 +218,14 @@ export function DamageReportsPage({
                   setResolving(null);
                   setResolutionNotes('');
                 }}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700"
+                className="rounded border border-[#c4c4ba] bg-white px-3.5 py-1.5 text-xs font-medium text-[#161b19] hover:bg-[#f2f2ee]"
               >
                 Cancel
               </button>
               <button
                 disabled={submittingId === resolving.id}
                 onClick={() => void updateStatus(resolving, 'resolved')}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="rounded bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
               >
                 {submittingId === resolving.id ? 'Resolving...' : 'Confirm Resolution'}
               </button>
