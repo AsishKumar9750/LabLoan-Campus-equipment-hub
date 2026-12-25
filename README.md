@@ -168,6 +168,16 @@ All seeded accounts share the demo password **`password123`** (see [docs/PROJECT
 
 ---
 
+## UI Design System
+
+The frontend uses a **Workshop Parts-Bin Crib** aesthetic built for bright lab stockroom screens and laptops:
+
+- **Palette:** Warm stone canvas (`#f2f2ee`), crisp white panels divided by `1px solid #d4d4cb` hairlines, deep anodized spruce navigation rail (`#18221e`), and safety-vermilion primary action accent (`#c2410c`).
+- **Layout & Density:** Sharp `4px`/`6px` corners (flat hairline borders instead of floating shadow cards), a ruled 4-column dashboard status ledger strip, dense department readiness table, and bordered monospace asset tags (`ECE-RPI-001`, room codes, student IDs) for fast counter scanning.
+- **Accessibility & Polish:** High-contrast semantic status badges and empty-state text, one-click **Clear filters** recovery in the equipment catalog, clean modal headings without decorative eyebrows, and `Escape` / backdrop-click / `role="dialog"` accessibility across `BookingModal`, `ReissueModal`, and `ReturnModal`.
+
+---
+
 ## Areas of Improvement (Code0 Agent Suggestions)
 
 ### 1. Prioritized Improvements to Implement
