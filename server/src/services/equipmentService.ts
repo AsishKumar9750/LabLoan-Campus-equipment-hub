@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { Booking, DamageReport, Department, Equipment, Lab, User } from '../db/models.js';
 import { canManageLab, type AuthUser } from '../lib/auth.js';
 import { AppError } from '../lib/errors.js';
-import { computeOverdue } from './bookingService.js';
+import { computeOverdue, withEquipmentLock } from './bookingService.js';
 
 function assertId(id: string, label: string): void {
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -173,7 +173,7 @@ export async function getEquipmentDetail(actor: AuthUser, equipmentId: string) {
   const [lab, dept, bookings, reports] = await Promise.all([
     Lab.findById(eq.labId).lean(),
     Department.findById(eq.departmentId).lean(),
-    Booking.find({ equipmentId: eq._id, status: { $in: ['confirmed', 'checked_out'] } })
+    Booking.find({ equipmentId: eq._id, status: { $in: ['pending', 'confirmed', 'checked_out'] } })
       .sort({ startTime: 1 })
       .lean(),
     DamageReport.find({ equipmentId: eq._id, status: { $in: ['open', 'in_repair'] } })
@@ -332,54 +332,56 @@ export async function updateEquipment(
   },
 ) {
   assertId(equipmentId, 'equipmentId');
-  const eq = await Equipment.findById(equipmentId);
-  if (!eq) throw new AppError(404, 'Equipment not found');
+  return withEquipmentLock(equipmentId, async () => {
+    const eq = await Equipment.findById(equipmentId);
+    if (!eq) throw new AppError(404, 'Equipment not found');
 
-  if (!canManageLab(actor, String(eq.departmentId))) {
-    throw new AppError(403, 'Not authorized to update equipment in this department');
-  }
-
-  if (input.lab_id) {
-    assertId(input.lab_id, 'lab_id');
-    const lab = await Lab.findById(input.lab_id).lean();
-    if (!lab) throw new AppError(404, 'Lab not found');
-    if (!canManageLab(actor, String(lab.departmentId))) {
-      throw new AppError(403, 'Not authorized to move equipment into that department');
+    if (!canManageLab(actor, String(eq.departmentId))) {
+      throw new AppError(403, 'Not authorized to update equipment in this department');
     }
-    eq.labId = lab._id;
-    eq.departmentId = lab.departmentId;
-  }
 
-  if (input.name !== undefined) eq.name = input.name.trim();
-  if (input.category !== undefined) eq.category = input.category as typeof eq.category;
-  if (input.model !== undefined) eq.set('model', input.model.trim());
-  if (input.serial_number !== undefined) eq.serialNumber = input.serial_number.trim();
-  if (input.description !== undefined) eq.description = input.description.trim();
-  if (input.status !== undefined) eq.status = input.status;
-  if (input.condition !== undefined) eq.condition = input.condition;
+    if (input.lab_id) {
+      assertId(input.lab_id, 'lab_id');
+      const lab = await Lab.findById(input.lab_id).lean();
+      if (!lab) throw new AppError(404, 'Lab not found');
+      if (!canManageLab(actor, String(lab.departmentId))) {
+        throw new AppError(403, 'Not authorized to move equipment into that department');
+      }
+      eq.labId = lab._id;
+      eq.departmentId = lab.departmentId;
+    }
 
-  await eq.save();
+    if (input.name !== undefined) eq.name = input.name.trim();
+    if (input.category !== undefined) eq.category = input.category as typeof eq.category;
+    if (input.model !== undefined) eq.set('model', input.model.trim());
+    if (input.serial_number !== undefined) eq.serialNumber = input.serial_number.trim();
+    if (input.description !== undefined) eq.description = input.description.trim();
+    if (input.status !== undefined) eq.status = input.status;
+    if (input.condition !== undefined) eq.condition = input.condition;
 
-  const affected_bookings_count =
-    eq.status !== 'available'
-      ? await Booking.countDocuments({ equipmentId: eq._id, status: 'confirmed' })
-      : 0;
+    await eq.save();
 
-  return {
-    equipment: {
-      id: String(eq._id),
-      lab_id: String(eq.labId),
-      department_id: String(eq.departmentId),
-      asset_tag: eq.assetTag,
-      name: eq.name,
-      category: eq.category,
-      model: eq.model,
-      serial_number: eq.serialNumber,
-      description: eq.description,
-      status: eq.status,
-      condition: eq.condition,
-      image_url: eq.imageUrl ?? null,
-    },
-    affected_bookings_count,
-  };
+    const affected_bookings_count =
+      eq.status !== 'available'
+        ? await Booking.countDocuments({ equipmentId: eq._id, status: { $in: ['pending', 'confirmed'] } })
+        : 0;
+
+    return {
+      equipment: {
+        id: String(eq._id),
+        lab_id: String(eq.labId),
+        department_id: String(eq.departmentId),
+        asset_tag: eq.assetTag,
+        name: eq.name,
+        category: eq.category,
+        model: eq.model,
+        serial_number: eq.serialNumber,
+        description: eq.description,
+        status: eq.status,
+        condition: eq.condition,
+        image_url: eq.imageUrl ?? null,
+      },
+      affected_bookings_count,
+    };
+  });
 }

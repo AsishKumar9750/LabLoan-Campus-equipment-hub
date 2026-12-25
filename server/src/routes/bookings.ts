@@ -3,9 +3,11 @@ import { z } from 'zod';
 import { asyncHandler, requireAuth, requireRole } from '../middleware/auth.js';
 import { AppError } from '../lib/errors.js';
 import {
+  approveBooking,
   cancelBooking,
   checkoutBooking,
   createBooking,
+  denyBooking,
   listBookings,
   reissueBooking,
   returnBooking,
@@ -19,6 +21,14 @@ const createSchema = z.object({
   purpose: z.string().min(2).max(500),
   start_time: z.string().min(1),
   end_time: z.string().min(1),
+});
+
+const approveSchema = z.object({
+  notes: z.string().max(1000).optional(),
+});
+
+const denySchema = z.object({
+  reason: z.string().max(1000).optional(),
 });
 
 const returnSchema = z.object({
@@ -53,6 +63,28 @@ router.post(
     if (!parsed.success) throw new AppError(400, 'Invalid booking fields', parsed.error.flatten());
     const booking = await createBooking(req.user!, parsed.data);
     res.status(201).json({ booking });
+  }),
+);
+
+router.post(
+  '/:id/approve',
+  requireRole('admin'),
+  asyncHandler(async (req, res) => {
+    const parsed = approveSchema.safeParse(req.body ?? {});
+    if (!parsed.success) throw new AppError(400, 'Invalid approval details', parsed.error.flatten());
+    const booking = await approveBooking(req.user!, String(req.params.id), parsed.data);
+    res.json({ booking });
+  }),
+);
+
+router.post(
+  '/:id/deny',
+  requireRole('admin'),
+  asyncHandler(async (req, res) => {
+    const parsed = denySchema.safeParse(req.body ?? {});
+    if (!parsed.success) throw new AppError(400, 'Invalid denial details', parsed.error.flatten());
+    const booking = await denyBooking(req.user!, String(req.params.id), parsed.data);
+    res.json({ booking });
   }),
 );
 

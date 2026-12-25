@@ -1,5 +1,12 @@
 const TOKEN_KEY = 'labloan_token';
 
+type UnauthorizedHandler = () => void;
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): void {
+  unauthorizedHandler = handler;
+}
+
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
@@ -46,6 +53,9 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
+    if (res.status === 401 && unauthorizedHandler && !path.startsWith('/api/auth/login') && !path.startsWith('/api/auth/register')) {
+      unauthorizedHandler();
+    }
     throw new ApiError(res.status, data?.error || `Request failed (${res.status})`, data?.details);
   }
 

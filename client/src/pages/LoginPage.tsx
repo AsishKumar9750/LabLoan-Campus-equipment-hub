@@ -18,6 +18,7 @@ type Portal = 'member' | 'admin';
 interface DemoAccount {
   name: string;
   roleLabel: string;
+  group: 'admin' | 'technician' | 'student';
   email: string;
   password: string;
   scope: string;
@@ -27,40 +28,74 @@ interface DemoAccount {
 
 const MEMBER_DEMO_ACCOUNTS: DemoAccount[] = [
   {
-    name: 'Alice',
-    roleLabel: 'Student',
-    email: 'alice@labloan.edu',
-    password: 'password123',
-    scope: 'CS student — browse, book, and track loans',
-    icon: User,
-    chipClass: 'bg-emerald-50 text-emerald-700',
-  },
-  {
-    name: 'Bob',
-    roleLabel: 'Student',
-    email: 'bob@labloan.edu',
-    password: 'password123',
-    scope: 'ECE student — bookings and overdue tracking',
-    icon: User,
-    chipClass: 'bg-teal-50 text-teal-700',
-  },
-  {
     name: 'Priya',
     roleLabel: 'Campus Tech',
+    group: 'technician',
     email: 'tech.all@labloan.edu',
     password: 'password123',
-    scope: 'All departments — check-out, reissue, return, damage',
+    scope: 'All depts — check-out & returns',
     icon: Wrench,
     chipClass: 'bg-amber-50 text-amber-800',
   },
   {
     name: 'Ethan',
     roleLabel: 'ECE Tech',
+    group: 'technician',
     email: 'tech.ece@labloan.edu',
     password: 'password123',
-    scope: 'Electronics labs only (B-204, B-208)',
+    scope: 'ECE labs (B-204, B-208)',
     icon: Wrench,
     chipClass: 'bg-orange-50 text-orange-800',
+  },
+  {
+    name: 'Nadia',
+    roleLabel: 'Robotics Tech',
+    group: 'technician',
+    email: 'tech.rob@labloan.edu',
+    password: 'password123',
+    scope: 'ROB lab (C-110)',
+    icon: Wrench,
+    chipClass: 'bg-sky-50 text-sky-800',
+  },
+  {
+    name: 'Alice',
+    roleLabel: 'CS Student',
+    group: 'student',
+    email: 'alice@labloan.edu',
+    password: 'password123',
+    scope: 'STU-2026-041',
+    icon: User,
+    chipClass: 'bg-emerald-50 text-emerald-700',
+  },
+  {
+    name: 'Bob',
+    roleLabel: 'ECE Student',
+    group: 'student',
+    email: 'bob@labloan.edu',
+    password: 'password123',
+    scope: 'STU-2026-088',
+    icon: User,
+    chipClass: 'bg-teal-50 text-teal-700',
+  },
+  {
+    name: 'Charlie',
+    roleLabel: 'ROB Student',
+    group: 'student',
+    email: 'charlie@labloan.edu',
+    password: 'password123',
+    scope: 'STU-2026-112',
+    icon: User,
+    chipClass: 'bg-cyan-50 text-cyan-700',
+  },
+  {
+    name: 'Diana',
+    roleLabel: 'PHY Student',
+    group: 'student',
+    email: 'diana@labloan.edu',
+    password: 'password123',
+    scope: 'STU-2026-147',
+    icon: User,
+    chipClass: 'bg-indigo-50 text-indigo-700',
   },
 ];
 
@@ -68,9 +103,10 @@ const ADMIN_DEMO_ACCOUNTS: DemoAccount[] = [
   {
     name: 'Dr. Maya',
     roleLabel: 'Admin',
+    group: 'admin',
     email: 'admin@labloan.edu',
     password: 'password123',
-    scope: 'Full control over departments, labs, inventory, users, and overrides',
+    scope: 'Full control over approvals, departments, labs, inventory, users, and overrides',
     icon: ShieldCheck,
     chipClass: 'bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/30',
   },
@@ -498,97 +534,155 @@ export function LoginPage() {
                   : 'Click Sign in on any account to enter right away, or Fill form to populate the inputs.'}
               </p>
 
-              <div className="mt-5 space-y-3">
-                {activeAccounts.map((acct) => {
-                  const Icon = acct.icon;
-                  const isThisLoading = demoLoadingEmail === acct.email;
-                  const isCopied = copiedEmail === acct.email;
-                  return (
-                    <div
-                      key={acct.email}
-                      className={`rounded-xl border p-3.5 ${
-                        isAdminPortal
-                          ? 'border-white/15 bg-white/[0.04]'
-                          : 'border-slate-200 bg-white'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                          <span className={`rounded-lg p-1.5 ${acct.chipClass}`}>
-                            <Icon className="h-4 w-4" />
-                          </span>
-                          <div>
-                            <p
-                              className={`text-sm font-semibold leading-tight ${
-                                isAdminPortal ? 'text-white' : 'text-slate-900'
-                              }`}
-                            >
-                              {acct.name} ({acct.roleLabel})
-                            </p>
-                            <p
-                              className={`mt-0.5 text-xs ${
-                                isAdminPortal ? 'text-slate-400' : 'text-slate-500'
-                              }`}
-                            >
-                              {acct.scope}
-                            </p>
+              <div className="mt-4 space-y-4">
+                {isAdminPortal ? (
+                  activeAccounts.map((acct) => {
+                    const Icon = acct.icon;
+                    const isThisLoading = demoLoadingEmail === acct.email;
+                    const isCopied = copiedEmail === acct.email;
+                    return (
+                      <div
+                        key={acct.email}
+                        className="rounded-xl border border-white/15 bg-white/[0.04] p-3.5"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            <span className={`rounded-lg p-1.5 ${acct.chipClass}`}>
+                              <Icon className="h-4 w-4" />
+                            </span>
+                            <div>
+                              <p className="text-sm font-semibold leading-tight text-white">
+                                {acct.name} ({acct.roleLabel})
+                              </p>
+                              <p className="mt-0.5 text-xs text-slate-400">{acct.scope}</p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => void copyCredentials(acct)}
+                            aria-label={`Copy credentials for ${acct.name}`}
+                            className="rounded-md p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+                          >
+                            {isCopied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                          </button>
+                        </div>
+
+                        <div className="mt-2.5 grid grid-cols-1 gap-1 rounded-lg bg-slate-950/60 px-2.5 py-2 font-mono text-[11px] text-slate-300">
+                          <div>Email: {acct.email}</div>
+                          <div>Pass: {acct.password}</div>
+                        </div>
+
+                        <div className="mt-2.5 flex justify-end gap-2">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => fillAccount(acct)}
+                            className="rounded-lg border border-white/20 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:bg-white/10 disabled:opacity-50"
+                          >
+                            Fill form
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void quickLogin(acct)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-amber-400 px-2.5 py-1 text-xs font-medium text-slate-950 transition hover:bg-amber-300 disabled:opacity-50"
+                          >
+                            {isThisLoading && <Loader2 className="h-3 w-3 animate-spin" />}
+                            {isThisLoading ? 'Signing in...' : 'Sign in'}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <>
+                    <div className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-600">
+                      Shared password for all demo accounts:{' '}
+                      <code className="rounded bg-slate-100 px-1 py-0.5 font-mono font-semibold text-slate-800">
+                        password123
+                      </code>
+                    </div>
+
+                    {(['technician', 'student'] as const).map((group) => {
+                      const groupAccounts = MEMBER_DEMO_ACCOUNTS.filter((a) => a.group === group);
+                      return (
+                        <div key={group}>
+                          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                            {group === 'technician' ? 'Lab Technicians' : 'Students'}
+                          </p>
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            {groupAccounts.map((acct) => {
+                              const Icon = acct.icon;
+                              const isThisLoading = demoLoadingEmail === acct.email;
+                              const isCopied = copiedEmail === acct.email;
+                              return (
+                                <div
+                                  key={acct.email}
+                                  className="rounded-xl border border-slate-200 bg-white p-2.5"
+                                >
+                                  <div className="flex items-start justify-between gap-1.5">
+                                    <div className="flex min-w-0 items-center gap-2">
+                                      <span className={`shrink-0 rounded-md p-1 ${acct.chipClass}`}>
+                                        <Icon className="h-3.5 w-3.5" />
+                                      </span>
+                                      <div className="min-w-0">
+                                        <p className="truncate text-xs font-semibold leading-tight text-slate-900">
+                                          {acct.name}{' '}
+                                          <span className="font-normal text-slate-500">
+                                            ({acct.roleLabel})
+                                          </span>
+                                        </p>
+                                        <p className="truncate text-[10px] text-slate-500">
+                                          {acct.scope}
+                                        </p>
+                                      </div>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => void copyCredentials(acct)}
+                                      aria-label={`Copy credentials for ${acct.name}`}
+                                      className="shrink-0 rounded p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                                    >
+                                      {isCopied ? (
+                                        <Check className="h-3 w-3 text-emerald-500" />
+                                      ) : (
+                                        <Copy className="h-3 w-3" />
+                                      )}
+                                    </button>
+                                  </div>
+
+                                  <p className="mt-1.5 truncate rounded bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-slate-700">
+                                    {acct.email}
+                                  </p>
+
+                                  <div className="mt-2 flex gap-1.5">
+                                    <button
+                                      type="button"
+                                      disabled={isBusy}
+                                      onClick={() => fillAccount(acct)}
+                                      className="flex-1 rounded-md border border-slate-300 px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                                    >
+                                      Fill
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={isBusy}
+                                      onClick={() => void quickLogin(acct)}
+                                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-md bg-blue-700 px-2 py-1 text-[11px] font-medium text-white transition hover:bg-blue-800 disabled:opacity-50"
+                                    >
+                                      {isThisLoading && <Loader2 className="h-3 w-3 animate-spin" />}
+                                      {isThisLoading ? '...' : 'Sign in'}
+                                    </button>
+                                  </div>
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => void copyCredentials(acct)}
-                          aria-label={`Copy credentials for ${acct.name}`}
-                          className={`rounded-md p-1.5 transition ${
-                            isAdminPortal
-                              ? 'text-slate-400 hover:bg-white/10 hover:text-white'
-                              : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
-                          }`}
-                        >
-                          {isCopied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-                        </button>
-                      </div>
-
-                      <div
-                        className={`mt-2.5 grid grid-cols-1 gap-1 rounded-lg px-2.5 py-2 font-mono text-[11px] ${
-                          isAdminPortal
-                            ? 'bg-slate-950/60 text-slate-300'
-                            : 'bg-slate-50 text-slate-700'
-                        }`}
-                      >
-                        <div>Email: {acct.email}</div>
-                        <div>Pass: {acct.password}</div>
-                      </div>
-
-                      <div className="mt-2.5 flex justify-end gap-2">
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => fillAccount(acct)}
-                          className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition disabled:opacity-50 ${
-                            isAdminPortal
-                              ? 'border-white/20 text-slate-200 hover:bg-white/10'
-                              : 'border-slate-300 text-slate-700 hover:bg-slate-50'
-                          }`}
-                        >
-                          Fill form
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => void quickLogin(acct)}
-                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:opacity-50 ${
-                            isAdminPortal
-                              ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
-                              : 'bg-blue-700 text-white hover:bg-blue-800'
-                          }`}
-                        >
-                          {isThisLoading && <Loader2 className="h-3 w-3 animate-spin" />}
-                          {isThisLoading ? 'Signing in...' : 'Sign in'}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
+                      );
+                    })}
+                  </>
+                )}
               </div>
             </div>
 

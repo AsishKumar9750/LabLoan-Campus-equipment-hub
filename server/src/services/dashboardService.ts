@@ -3,18 +3,26 @@ import type { AuthUser } from '../lib/auth.js';
 import { hydrateBookings } from './bookingService.js';
 
 export async function getDashboardSummary(actor: AuthUser) {
-  const [depts, labs, equipments, rawBookings, openReports] = await Promise.all([
+  const [depts, labs, equipments, rawBookings, rawRejectedBookings, openReports, allCheckedOut] = await Promise.all([
     Department.find().sort({ code: 1 }).lean(),
     Lab.find().lean(),
     Equipment.find().lean(),
     Booking.find(
       actor.role === 'student'
-        ? { userId: actor.id, status: { $in: ['confirmed', 'checked_out'] } }
-        : { status: { $in: ['confirmed', 'checked_out'] } },
+        ? { userId: actor.id, status: { $in: ['pending', 'confirmed', 'checked_out'] } }
+        : { status: { $in: ['pending', 'confirmed', 'checked_out'] } },
     )
       .sort({ startTime: 1 })
       .lean(),
+    Booking.find(
+      actor.role === 'student'
+        ? { userId: actor.id, status: 'rejected' }
+        : { status: 'rejected' },
+    )
+      .select('equipmentId')
+      .lean(),
     DamageReport.find({ status: { $in: ['open', 'in_repair'] } }).lean(),
+    Booking.find({ status: 'checked_out' }).select('equipmentId endTime').lean(),
   ]);
 
   const bookings = await hydrateBookings(rawBookings);
@@ -24,16 +32,24 @@ export async function getDashboardSummary(actor: AuthUser) {
       : bookings;
 
   const eqMap = new Map(equipments.map((e) => [String(e._id), e]));
+  const rejected_bookings =
+    actor.role === 'technician' && actor.department_id !== null
+      ? rawRejectedBookings.filter((r) => String(eqMap.get(String(r.equipmentId))?.departmentId) === actor.department_id).length
+      : rawRejectedBookings.length;
+
   const scopedOpenReports =
     actor.role === 'technician' && actor.department_id !== null
       ? openReports.filter((r) => String(eqMap.get(String(r.equipmentId))?.departmentId) === actor.department_id)
       : openReports;
 
+  const nowMs = Date.now();
   const overdue_items = scopedBookings.filter((b) => b.is_overdue);
-  const checkedOutEqIds = new Set(
-    scopedBookings.filter((b) => b.status === 'checked_out').map((b) => b.equipment_id),
+  const checkedOutEqIds = new Set(allCheckedOut.map((b) => String(b.equipmentId)));
+  const overdueEqIds = new Set(
+    allCheckedOut
+      .filter((b) => new Date(b.endTime).getTime() < nowMs)
+      .map((b) => String(b.equipmentId)),
   );
-  const overdueEqIds = new Set(overdue_items.map((b) => b.equipment_id));
 
   const department_breakdown = depts.map((d) => {
     const deptEq = equipments.filter((e) => String(e.departmentId) === String(d._id));
@@ -56,7 +72,9 @@ export async function getDashboardSummary(actor: AuthUser) {
       maintenance: equipments.filter((e) => e.status === 'maintenance').length,
       retired: equipments.filter((e) => e.status === 'retired').length,
       active_bookings: scopedBookings.length,
+      pending_approvals: scopedBookings.filter((b) => b.status === 'pending').length,
       confirmed_bookings: scopedBookings.filter((b) => b.status === 'confirmed').length,
+      rejected_bookings,
       checked_out_bookings: scopedBookings.filter((b) => b.status === 'checked_out').length,
       overdue_bookings: overdue_items.length,
       open_damage_reports: actor.role === 'student' ? 0 : scopedOpenReports.length,
@@ -65,6 +83,7 @@ export async function getDashboardSummary(actor: AuthUser) {
     },
     department_breakdown,
     upcoming_bookings: scopedBookings.slice(0, 8),
+    pending_approval_items: actor.role === 'admin' ? scopedBookings.filter((b) => b.status === 'pending').slice(0, 10) : [],
     overdue_items,
   };
 }

@@ -11,7 +11,7 @@ export type EquipmentCategory =
 
 export type EquipmentStatus = 'available' | 'maintenance' | 'retired';
 export type EquipmentCondition = 'excellent' | 'good' | 'minor_wear' | 'damaged' | 'lost';
-export type BookingStatus = 'confirmed' | 'checked_out' | 'returned' | 'cancelled';
+export type BookingStatus = 'pending' | 'confirmed' | 'rejected' | 'checked_out' | 'returned' | 'cancelled';
 export type DamageSeverity = 'minor' | 'moderate' | 'severe' | 'lost';
 export type DamageStatus = 'open' | 'in_repair' | 'resolved';
 
@@ -136,6 +136,14 @@ export interface Booking {
   reissued_count?: number;
   last_reissued_at?: string | null;
   reissue_notes?: string | null;
+  approved_at?: string | null;
+  approved_by?: string | null;
+  approved_by_name?: string | null;
+  approval_notes?: string | null;
+  rejected_at?: string | null;
+  rejected_by?: string | null;
+  rejected_by_name?: string | null;
+  rejection_reason?: string | null;
   created_at: string;
 }
 
@@ -146,6 +154,8 @@ export interface DashboardSummary {
     maintenance: number;
     retired: number;
     active_bookings: number;
+    pending_approvals: number;
+    rejected_bookings: number;
     confirmed_bookings: number;
     checked_out_bookings: number;
     overdue_bookings: number;
@@ -165,4 +175,5 @@ export interface DashboardSummary {
   }>;
   upcoming_bookings: Booking[];
   overdue_items: Booking[];
+  pending_approval_items: Booking[];
 }

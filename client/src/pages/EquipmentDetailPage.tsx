@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, ArrowLeft, Building2, Calendar, MapPin, Wrench } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -14,12 +14,14 @@ function formatRange(startIso: string, endIso: string): string {
 
 interface EquipmentDetailPageProps {
   equipmentId: string;
+  refreshVersion?: number;
   onBack: () => void;
   onChanged: () => void;
 }
 
 export function EquipmentDetailPage({
   equipmentId,
+  refreshVersion = 0,
   onBack,
   onChanged,
 }: EquipmentDetailPageProps) {
@@ -31,24 +33,41 @@ export function EquipmentDetailPage({
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await apiRequest<{ equipment: EquipmentDetail }>(
-        `/api/equipment/${equipmentId}`,
-      );
-      setDetail(data.equipment);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load equipment details');
-    } finally {
-      setLoading(false);
-    }
-  }, [equipmentId]);
+  const load = useCallback(
+    async ({ silent = false }: { silent?: boolean } = {}) => {
+      if (!silent) {
+        setLoading(true);
+        setError(null);
+      }
+      try {
+        const data = await apiRequest<{ equipment: EquipmentDetail }>(
+          `/api/equipment/${equipmentId}`,
+        );
+        setDetail(data.equipment);
+        if (!silent) setError(null);
+      } catch (err) {
+        if (!silent) {
+          setError(err instanceof Error ? err.message : 'Failed to load equipment details');
+        }
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [equipmentId],
+  );
+
+  const prevRefreshVersionRef = useRef(refreshVersion);
 
   useEffect(() => {
-    void load();
+    void load({ silent: false });
   }, [load]);
+
+  useEffect(() => {
+    if (refreshVersion !== prevRefreshVersionRef.current) {
+      prevRefreshVersionRef.current = refreshVersion;
+      void load({ silent: true });
+    }
+  }, [refreshVersion, load]);
 
   if (loading) {
     return <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />;
@@ -218,8 +237,8 @@ export function EquipmentDetailPage({
           onClose={() => setShowBookingModal(false)}
           onBooked={() => {
             setShowBookingModal(false);
-            setToast('Booking confirmed! Pick up at the lab during your slot.');
-            void load();
+            setToast('Booking request submitted! It is now awaiting Admin approval.');
+            void load({ silent: true });
             onChanged();
           }}
         />

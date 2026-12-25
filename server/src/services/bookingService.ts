@@ -55,6 +55,14 @@ export interface BookingDTO {
   is_overdue: boolean;
   overdue_hours: number;
   at_risk: boolean;
+  approved_at: string | null;
+  approved_by: string | null;
+  approved_by_name: string | null;
+  approval_notes: string | null;
+  rejected_at: string | null;
+  rejected_by: string | null;
+  rejected_by_name: string | null;
+  rejection_reason: string | null;
   checked_out_at: string | null;
   checked_out_by: string | null;
   returned_at: string | null;
@@ -85,7 +93,16 @@ export async function hydrateBookings(docs: Array<Record<string, unknown>>, now 
   if (docs.length === 0) return [];
 
   const eqIds = [...new Set(docs.map((d) => String(d.equipmentId)))];
-  const userIds = [...new Set(docs.map((d) => String(d.userId)))];
+  const userIds = [
+    ...new Set(
+      docs.flatMap((d) => {
+        const ids = [String(d.userId)];
+        if (d.approvedBy) ids.push(String(d.approvedBy));
+        if (d.rejectedBy) ids.push(String(d.rejectedBy));
+        return ids;
+      }),
+    ),
+  ];
 
   const [equipments, users] = await Promise.all([
     Equipment.find({ _id: { $in: eqIds } }).lean(),
@@ -115,7 +132,7 @@ export async function hydrateBookings(docs: Array<Record<string, unknown>>, now 
     const endTime = new Date(b.endTime as Date);
     const status = String(b.status);
     const { is_overdue, overdue_hours } = computeOverdue(status, endTime, now);
-    const at_risk = status === 'confirmed' && eq !== undefined && eq.status !== 'available';
+    const at_risk = (status === 'confirmed' || status === 'pending') && eq !== undefined && eq.status !== 'available';
 
     return {
       id: String(b._id),
@@ -141,6 +158,14 @@ export async function hydrateBookings(docs: Array<Record<string, unknown>>, now 
       is_overdue,
       overdue_hours,
       at_risk,
+      approved_at: b.approvedAt ? new Date(b.approvedAt as Date).toISOString() : null,
+      approved_by: b.approvedBy ? String(b.approvedBy) : null,
+      approved_by_name: b.approvedBy ? userMap.get(String(b.approvedBy))?.name ?? null : null,
+      approval_notes: (b.approvalNotes as string | null) ?? null,
+      rejected_at: b.rejectedAt ? new Date(b.rejectedAt as Date).toISOString() : null,
+      rejected_by: b.rejectedBy ? String(b.rejectedBy) : null,
+      rejected_by_name: b.rejectedBy ? userMap.get(String(b.rejectedBy))?.name ?? null : null,
+      rejection_reason: (b.rejectionReason as string | null) ?? null,
       checked_out_at: b.checkedOutAt ? new Date(b.checkedOutAt as Date).toISOString() : null,
       checked_out_by: b.checkedOutBy ? String(b.checkedOutBy) : null,
       returned_at: b.returnedAt ? new Date(b.returnedAt as Date).toISOString() : null,
@@ -194,7 +219,7 @@ export async function createBooking(
     if (actor.role === 'student') {
       const activeCount = await Booking.countDocuments({
         userId: actor.id,
-        status: { $in: ['confirmed', 'checked_out'] },
+        status: { $in: ['pending', 'confirmed', 'checked_out'] },
       });
       if (activeCount >= MAX_ACTIVE_PER_STUDENT) {
         throw new AppError(400, `Students may hold at most ${MAX_ACTIVE_PER_STUDENT} active bookings`);
@@ -203,7 +228,7 @@ export async function createBooking(
 
     const activeBookings = await Booking.find({
       equipmentId: eq._id,
-      status: { $in: ['confirmed', 'checked_out'] },
+      status: { $in: ['pending', 'confirmed', 'checked_out'] },
     }).lean();
 
     const checkNow = new Date();
@@ -231,7 +256,7 @@ export async function createBooking(
       purpose: input.purpose.trim(),
       startTime: start,
       endTime: end,
-      status: 'confirmed',
+      status: 'pending',
     });
 
     const [dto] = await hydrateBookings([created.toObject()], checkNow);
@@ -285,6 +310,97 @@ export async function listBookings(
   });
 }
 
+export async function approveBooking(
+  actor: AuthUser,
+  bookingId: string,
+  input?: { notes?: string },
+): Promise<BookingDTO> {
+  if (actor.role !== 'admin') {
+    throw new AppError(403, 'Only admins can approve bookings');
+  }
+  assertValidObjectId(bookingId, 'bookingId');
+
+  const existing = await Booking.findById(bookingId).lean();
+  if (!existing) throw new AppError(404, 'Booking not found');
+
+  return withEquipmentLock(String(existing.equipmentId), async () => {
+    const booking = await Booking.findById(bookingId);
+    if (!booking) throw new AppError(404, 'Booking not found');
+
+    if (booking.status !== 'pending') {
+      throw new AppError(409, `Only pending bookings can be approved (current: ${booking.status})`);
+    }
+
+    const eq = await Equipment.findById(booking.equipmentId).lean();
+    if (!eq) throw new AppError(404, 'Equipment not found');
+    if (eq.status !== 'available') {
+      throw new AppError(409, `Cannot approve booking: instrument is currently ${eq.status}`);
+    }
+
+    const otherActive = await Booking.find({
+      _id: { $ne: booking._id },
+      equipmentId: eq._id,
+      status: { $in: ['confirmed', 'checked_out'] },
+    }).lean();
+
+    const checkNow = new Date();
+    const startMs = new Date(booking.startTime).getTime();
+    const endMs = new Date(booking.endTime).getTime();
+    const conflict = otherActive.find((b) => {
+      const existingStart = new Date(b.startTime).getTime();
+      const existingEnd = new Date(b.endTime).getTime();
+      const effectiveEnd =
+        b.status === 'checked_out' ? Math.max(existingEnd, checkNow.getTime()) : existingEnd;
+      return existingStart < endMs && effectiveEnd > startMs;
+    });
+
+    if (conflict) {
+      throw new AppError(409, 'Cannot approve: time slot overlaps an existing confirmed or checked-out booking');
+    }
+
+    booking.status = 'confirmed';
+    booking.approvedAt = checkNow;
+    booking.approvedBy = new mongoose.Types.ObjectId(actor.id);
+    booking.approvalNotes = input?.notes?.trim() || null;
+    await booking.save();
+
+    const [dto] = await hydrateBookings([booking.toObject()], checkNow);
+    return dto;
+  });
+}
+
+export async function denyBooking(
+  actor: AuthUser,
+  bookingId: string,
+  input?: { reason?: string },
+): Promise<BookingDTO> {
+  if (actor.role !== 'admin') {
+    throw new AppError(403, 'Only admins can deny bookings');
+  }
+  assertValidObjectId(bookingId, 'bookingId');
+
+  const existing = await Booking.findById(bookingId).lean();
+  if (!existing) throw new AppError(404, 'Booking not found');
+
+  return withEquipmentLock(String(existing.equipmentId), async () => {
+    const booking = await Booking.findById(bookingId);
+    if (!booking) throw new AppError(404, 'Booking not found');
+
+    if (booking.status !== 'pending') {
+      throw new AppError(409, `Only pending bookings can be denied (current: ${booking.status})`);
+    }
+
+    booking.status = 'rejected';
+    booking.rejectedAt = new Date();
+    booking.rejectedBy = new mongoose.Types.ObjectId(actor.id);
+    booking.rejectionReason = input?.reason?.trim() || 'Denied by lab administrator.';
+    await booking.save();
+
+    const [dto] = await hydrateBookings([booking.toObject()]);
+    return dto;
+  });
+}
+
 export async function checkoutBooking(actor: AuthUser, bookingId: string): Promise<BookingDTO> {
   assertValidObjectId(bookingId, 'bookingId');
 
@@ -302,8 +418,16 @@ export async function checkoutBooking(actor: AuthUser, bookingId: string): Promi
       throw new AppError(403, 'Not authorized to check out equipment in this department');
     }
 
+    if (booking.status === 'pending') {
+      throw new AppError(409, 'Booking must be approved by an admin before equipment can be issued');
+    }
+
     if (booking.status !== 'confirmed') {
       throw new AppError(409, `Cannot check out a booking with status "${booking.status}"`);
+    }
+
+    if (!booking.approvedBy) {
+      throw new AppError(409, 'Booking has not been approved by an admin and cannot be issued');
     }
 
     if (eq.status !== 'available') {
@@ -430,8 +554,8 @@ export async function cancelBooking(actor: AuthUser, bookingId: string): Promise
       throw new AppError(403, 'Not authorized to cancel this booking');
     }
 
-    if (booking.status !== 'confirmed') {
-      throw new AppError(409, `Only confirmed bookings can be cancelled (current: ${booking.status})`);
+    if (booking.status !== 'pending' && booking.status !== 'confirmed') {
+      throw new AppError(409, `Only pending or confirmed bookings can be cancelled (current: ${booking.status})`);
     }
 
     booking.status = 'cancelled';

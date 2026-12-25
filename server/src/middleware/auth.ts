@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { User } from '../db/models.js';
 import { verifyToken, type AuthUser, type Role } from '../lib/auth.js';
 import { AppError } from '../lib/errors.js';
 
@@ -18,18 +19,36 @@ export function asyncHandler(
   };
 }
 
-export function requireAuth(req: Request, _res: Response, next: NextFunction): void {
+export async function requireAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) {
     return next(new AppError(401, 'Authentication required'));
   }
   const token = header.slice('Bearer '.length).trim();
-  const user = verifyToken(token);
-  if (!user) {
+  const tokenUser = verifyToken(token);
+  if (!tokenUser) {
     return next(new AppError(401, 'Invalid or expired token'));
   }
-  req.user = user;
-  next();
+
+  try {
+    const dbUser = await User.findById(tokenUser.id)
+      .select('_id name email role departmentId studentId')
+      .lean();
+    if (!dbUser) {
+      return next(new AppError(401, 'Account no longer exists'));
+    }
+    req.user = {
+      id: String(dbUser._id),
+      name: dbUser.name,
+      email: dbUser.email,
+      role: dbUser.role as Role,
+      department_id: dbUser.departmentId ? String(dbUser.departmentId) : null,
+      student_id: dbUser.studentId ?? null,
+    };
+    next();
+  } catch (err) {
+    next(err);
+  }
 }
 
 export function requireRole(...roles: Role[]) {

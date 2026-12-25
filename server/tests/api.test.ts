@@ -81,6 +81,7 @@ describe('LabLoan REST API integration', () => {
       .set('Authorization', `Bearer ${aliceToken}`)
       .send({ equipment_id: sensorId, purpose: 'Demo test', start_time: start, end_time: end });
     expect(book1.status).toBe(201);
+    expect(book1.body.booking.status).toBe('pending');
 
     // Overlapping booking blocked
     const bookOverlap = await request(app)
@@ -89,7 +90,46 @@ describe('LabLoan REST API integration', () => {
       .send({ equipment_id: sensorId, purpose: 'Overlap', start_time: start, end_time: end });
     expect(bookOverlap.status).toBe(409);
 
-    // ECE tech cannot checkout CS sensor
+    // Checkout blocked while pending (409)
+    const pendingCheckout = await request(app)
+      .post(`/api/bookings/${book1.body.booking.id}/checkout`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(pendingCheckout.status).toBe(409);
+
+    // Non-admin blocked from /approve and /deny (403)
+    expect(
+      (
+        await request(app)
+          .post(`/api/bookings/${book1.body.booking.id}/approve`)
+          .set('Authorization', `Bearer ${aliceToken}`)
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await request(app)
+          .post(`/api/bookings/${book1.body.booking.id}/approve`)
+          .set('Authorization', `Bearer ${eceTechToken}`)
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await request(app)
+          .post(`/api/bookings/${book1.body.booking.id}/deny`)
+          .set('Authorization', `Bearer ${eceTechToken}`)
+          .send({ reason: 'Not allowed' })
+      ).status,
+    ).toBe(403);
+
+    // Admin approves -> unlocks checkout
+    const approveRes = await request(app)
+      .post(`/api/bookings/${book1.body.booking.id}/approve`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ notes: 'Approved for lab demo' });
+    expect(approveRes.status).toBe(200);
+    expect(approveRes.body.booking.status).toBe('confirmed');
+    expect(approveRes.body.booking.approval_notes).toBe('Approved for lab demo');
+
+    // ECE tech still cannot checkout CS sensor after approval
     const forbiddenCheckout = await request(app)
       .post(`/api/bookings/${book1.body.booking.id}/checkout`)
       .set('Authorization', `Bearer ${eceTechToken}`);
@@ -113,5 +153,42 @@ describe('LabLoan REST API integration', () => {
     const summary = await request(app).get('/api/dashboard/summary').set('Authorization', `Bearer ${adminToken}`);
     expect(summary.status).toBe(200);
     expect(summary.body.totals.equipment).toBeGreaterThanOrEqual(16);
+    expect(typeof summary.body.totals.pending_approvals).toBe('number');
+    expect(typeof summary.body.totals.rejected_bookings).toBe('number');
+    expect(Array.isArray(summary.body.pending_approval_items)).toBe(true);
+  });
+
+  it('allows admin to deny a pending booking, recording reason and freeing the slot', async () => {
+    const aliceToken = await loginAs('alice@labloan.edu');
+    const bobToken = await loginAs('bob@labloan.edu');
+    const adminToken = await loginAs('admin@labloan.edu');
+
+    const eqRes = await request(app).get('/api/equipment?q=DHT22').set('Authorization', `Bearer ${aliceToken}`);
+    const sensorId = eqRes.body.equipment[0].id as string;
+
+    const start = new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString();
+    const end = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
+
+    const book1 = await request(app)
+      .post('/api/bookings')
+      .set('Authorization', `Bearer ${aliceToken}`)
+      .send({ equipment_id: sensorId, purpose: 'Will be denied', start_time: start, end_time: end });
+    expect(book1.status).toBe(201);
+
+    const denyRes = await request(app)
+      .post(`/api/bookings/${book1.body.booking.id}/deny`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ reason: 'Maintenance window' });
+    expect(denyRes.status).toBe(200);
+    expect(denyRes.body.booking.status).toBe('rejected');
+    expect(denyRes.body.booking.rejection_reason).toBe('Maintenance window');
+
+    // Time slot is now freed for Bob
+    const book2 = await request(app)
+      .post('/api/bookings')
+      .set('Authorization', `Bearer ${bobToken}`)
+      .send({ equipment_id: sensorId, purpose: 'Re-book after denial', start_time: start, end_time: end });
+    expect(book2.status).toBe(201);
+    expect(book2.body.booking.status).toBe('pending');
   });
 });

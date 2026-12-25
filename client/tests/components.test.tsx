@@ -5,6 +5,8 @@ import { BookingModal } from '../src/components/BookingModal';
 import { ReissueModal } from '../src/components/ReissueModal';
 import { OverduePage } from '../src/pages/OverduePage';
 import { LoginPage } from '../src/pages/LoginPage';
+import { AdminConsolePage } from '../src/pages/AdminConsolePage';
+import { TechnicianDeskPage } from '../src/pages/TechnicianDeskPage';
 import { AuthProvider } from '../src/context/AuthContext';
 import { EquipmentCatalogPage } from '../src/pages/EquipmentCatalogPage';
 import type { Booking, Department, Equipment } from '../src/types';
@@ -70,17 +72,23 @@ beforeEach(() => {
 });
 
 describe('StatusBadge', () => {
-  it('renders readable labels for overdue and checked_out statuses', () => {
+  it('renders readable labels for overdue, checked_out, pending, confirmed, and rejected statuses', () => {
     render(
       <div>
         <StatusBadge status="overdue" label="Overdue 4h" />
         <StatusBadge status="checked_out" />
         <StatusBadge status="at_risk" />
+        <StatusBadge status="pending" />
+        <StatusBadge status="confirmed" />
+        <StatusBadge status="rejected" />
       </div>,
     );
     expect(screen.getByText('Overdue 4h')).toBeInTheDocument();
     expect(screen.getByText('Checked Out')).toBeInTheDocument();
     expect(screen.getByText('At Risk')).toBeInTheDocument();
+    expect(screen.getByText('Pending Approval')).toBeInTheDocument();
+    expect(screen.getByText('Approved')).toBeInTheDocument();
+    expect(screen.getByText('Denied')).toBeInTheDocument();
   });
 });
 
@@ -144,7 +152,7 @@ describe('BookingModal', () => {
     fireEvent.change(screen.getByPlaceholderText(/CS 301 IoT/i), {
       target: { value: 'Sensor calibration test' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Confirm Booking/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Submit Request/i }));
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('Time slot overlaps an existing booking');
@@ -256,5 +264,73 @@ describe('LoginPage', () => {
     expect(emailInput.value).toBe('');
     expect(pwInput.value).toBe('');
     expect(pwInput.type).toBe('password');
+  });
+});
+
+const pendingBooking: Booking = {
+  ...overdueBooking,
+  id: 'b-pending-1',
+  equipment_id: 'eq-1',
+  equipment_name: 'Raspberry Pi 5 Kit',
+  status: 'pending',
+  is_overdue: false,
+  overdue_hours: 0,
+  at_risk: false,
+  checked_out_at: null,
+  checked_out_by: null,
+  start_time: new Date(Date.now() + 2 * 3600_000).toISOString(),
+  end_time: new Date(Date.now() + 6 * 3600_000).toISOString(),
+};
+
+const confirmedBooking: Booking = {
+  ...pendingBooking,
+  id: 'b-confirmed-1',
+  equipment_id: 'eq-2',
+  equipment_name: 'Sony Alpha Camera',
+  asset_tag: 'PHY-CAM-001',
+  department_code: 'PHY',
+  lab_name: 'Optics Lab',
+  status: 'confirmed',
+  at_risk: false,
+};
+
+describe('AdminConsolePage Approvals tab', () => {
+  it('renders Approve and Deny actions for pending bookings', () => {
+    render(
+      <AdminConsolePage
+        departments={sampleDepts}
+        equipment={sampleEquipment}
+        bookings={[pendingBooking]}
+        initialTab="approvals"
+        onChanged={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('Raspberry Pi 5 Kit')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Approve$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Deny$/i })).toBeInTheDocument();
+  });
+});
+
+describe('TechnicianDeskPage approval gating', () => {
+  it('disables checkout for pending bookings and enables it for confirmed bookings', () => {
+    render(
+      <AuthProvider>
+        <TechnicianDeskPage
+          bookings={[pendingBooking, confirmedBooking]}
+          loading={false}
+          onChanged={vi.fn()}
+        />
+      </AuthProvider>,
+    );
+
+    expect(screen.getByText('Approved — Ready to Issue')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Awaiting Admin Approval' })).toBeInTheDocument();
+
+    const checkOutBtn = screen.getByRole('button', { name: /^Check Out$/i });
+    const gatedBtn = screen.getByRole('button', { name: /^Awaiting Admin Approval$/i });
+
+    expect(checkOutBtn).toBeEnabled();
+    expect(gatedBtn).toBeDisabled();
   });
 });

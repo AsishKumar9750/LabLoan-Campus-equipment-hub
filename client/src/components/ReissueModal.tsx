@@ -56,12 +56,19 @@ export function ReissueModal({ booking, onClose, onReissued }: ReissueModalProps
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    const parsedDate = new Date(newEndTime);
+    if (Number.isNaN(parsedDate.getTime())) {
+      setError('Please enter a valid return date and time.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = await apiRequest<{ booking: Booking }>(`/api/bookings/${booking.id}/reissue`, {
         method: 'POST',
         body: JSON.stringify({
-          new_end_time: new Date(newEndTime).toISOString(),
+          new_end_time: parsedDate.toISOString(),
           notes: notes.trim() || undefined,
         }),
       });

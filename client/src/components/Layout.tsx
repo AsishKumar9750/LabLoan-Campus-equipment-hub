@@ -28,6 +28,7 @@ interface LayoutProps {
   onNavigate: (page: NavPage) => void;
   overdueCount: number;
   openDamageCount: number;
+  pendingApprovalsCount?: number;
   children: React.ReactNode;
 }
 
@@ -36,6 +37,7 @@ export function Layout({
   onNavigate,
   overdueCount,
   openDamageCount,
+  pendingApprovalsCount = 0,
   children,
 }: LayoutProps) {
   const { user, logout } = useAuth();
@@ -72,7 +74,14 @@ export function Layout({
       badgeTone: 'amber',
       show: isStaff,
     },
-    { id: 'admin', label: 'Admin Console', icon: Shield, show: isAdmin },
+    {
+      id: 'admin',
+      label: 'Admin Console',
+      icon: Shield,
+      badge: pendingApprovalsCount,
+      badgeTone: 'amber',
+      show: isAdmin,
+    },
   ];
 
   const handleNav = (id: NavPage) => {

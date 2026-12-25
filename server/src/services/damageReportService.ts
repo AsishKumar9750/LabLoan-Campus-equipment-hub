@@ -74,51 +74,53 @@ export async function createDamageReport(
   },
 ) {
   assertId(input.equipment_id, 'equipment_id');
-  const eq = await Equipment.findById(input.equipment_id);
-  if (!eq) throw new AppError(404, 'Equipment not found');
+  return withEquipmentLock(input.equipment_id, async () => {
+    const eq = await Equipment.findById(input.equipment_id);
+    if (!eq) throw new AppError(404, 'Equipment not found');
 
-  if (!canManageLab(actor, String(eq.departmentId))) {
-    throw new AppError(403, 'Not authorized to log damage reports for this department');
-  }
-
-  const report = await DamageReport.create({
-    equipmentId: eq._id,
-    bookingId: input.booking_id && mongoose.Types.ObjectId.isValid(input.booking_id) ? input.booking_id : null,
-    reportedBy: actor.id,
-    severity: input.severity,
-    description: input.description.trim(),
-    status: 'open',
-  });
-
-  if (input.severity === 'lost') {
-    eq.status = 'retired';
-    eq.condition = 'lost';
-    await eq.save();
-  } else if (input.severity === 'moderate' || input.severity === 'severe') {
-    eq.status = 'maintenance';
-    eq.condition = 'damaged';
-    await eq.save();
-  } else if (input.severity === 'minor') {
-    eq.condition = 'minor_wear';
-    if (input.quarantine) {
-      eq.status = 'maintenance';
+    if (!canManageLab(actor, String(eq.departmentId))) {
+      throw new AppError(403, 'Not authorized to log damage reports for this department');
     }
-    await eq.save();
-  }
 
-  return {
-    id: String(report._id),
-    equipment_id: String(report.equipmentId),
-    booking_id: report.bookingId ? String(report.bookingId) : null,
-    reported_by: String(report.reportedBy),
-    severity: report.severity,
-    description: report.description,
-    status: report.status,
-    resolution_notes: null,
-    resolved_by: null,
-    created_at: report.createdAt.toISOString(),
-    resolved_at: null,
-  };
+    const report = await DamageReport.create({
+      equipmentId: eq._id,
+      bookingId: input.booking_id && mongoose.Types.ObjectId.isValid(input.booking_id) ? input.booking_id : null,
+      reportedBy: actor.id,
+      severity: input.severity,
+      description: input.description.trim(),
+      status: 'open',
+    });
+
+    if (input.severity === 'lost') {
+      eq.status = 'retired';
+      eq.condition = 'lost';
+      await eq.save();
+    } else if (input.severity === 'moderate' || input.severity === 'severe') {
+      eq.status = 'maintenance';
+      eq.condition = 'damaged';
+      await eq.save();
+    } else if (input.severity === 'minor') {
+      eq.condition = 'minor_wear';
+      if (input.quarantine) {
+        eq.status = 'maintenance';
+      }
+      await eq.save();
+    }
+
+    return {
+      id: String(report._id),
+      equipment_id: String(report.equipmentId),
+      booking_id: report.bookingId ? String(report.bookingId) : null,
+      reported_by: String(report.reportedBy),
+      severity: report.severity,
+      description: report.description,
+      status: report.status,
+      resolution_notes: null,
+      resolved_by: null,
+      created_at: report.createdAt.toISOString(),
+      resolved_at: null,
+    };
+  });
 }
 
 export async function updateDamageReport(

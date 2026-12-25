@@ -10,6 +10,9 @@ const STYLES: Record<string, string> = {
   confirmed: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
   in_repair: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
 
+  pending: 'bg-sky-50 text-sky-800 ring-sky-200',
+  rejected: 'bg-rose-50 text-rose-700 ring-rose-200',
+
   checked_out: 'bg-amber-50 text-amber-800 ring-amber-200',
   minor_wear: 'bg-amber-50 text-amber-800 ring-amber-200',
   minor: 'bg-amber-50 text-amber-800 ring-amber-200',
@@ -28,6 +31,9 @@ const STYLES: Record<string, string> = {
 };
 
 const LABELS: Record<string, string> = {
+  pending: 'Pending Approval',
+  confirmed: 'Approved',
+  rejected: 'Denied',
   checked_out: 'Checked Out',
   minor_wear: 'Minor Wear',
   in_repair: 'In Repair',

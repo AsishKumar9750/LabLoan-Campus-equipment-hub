@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CalendarClock, X } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import type { Booking, Equipment } from '../types';
@@ -29,13 +29,29 @@ export function BookingModal({ equipment, onClose, onBooked }: BookingModalProps
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    const startDate = new Date(startTime);
+    const endDate = new Date(endTime);
+    if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+      setError('Please enter valid start and end dates.');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const startIso = new Date(startTime).toISOString();
-      const endIso = new Date(endTime).toISOString();
+      const startIso = startDate.toISOString();
+      const endIso = endDate.toISOString();
       const res = await apiRequest<{ booking: Booking }>('/api/bookings', {
         method: 'POST',
         body: JSON.stringify({
@@ -54,15 +70,25 @@ export function BookingModal({ equipment, onClose, onBooked }: BookingModalProps
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="booking-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-start justify-between">
           <div>
             <div className="flex items-center gap-2 text-indigo-600">
               <CalendarClock className="h-5 w-5" />
-              <span className="text-xs font-semibold uppercase tracking-wider">Instant Booking</span>
+              <span className="text-xs font-semibold uppercase tracking-wider">Booking Request</span>
             </div>
-            <h2 className="mt-1 text-lg font-bold text-slate-900">{equipment.name}</h2>
+            <h2 id="booking-modal-title" className="mt-1 text-lg font-bold text-slate-900">
+              {equipment.name}
+            </h2>
             <p className="text-xs text-slate-500">
               {equipment.asset_tag} • {equipment.department_code} {equipment.lab_name} (
               {equipment.lab_room})
@@ -81,8 +107,9 @@ export function BookingModal({ equipment, onClose, onBooked }: BookingModalProps
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Start Time</label>
+              <label htmlFor="booking-start-time" className="mb-1 block text-xs font-medium text-slate-700">Start Time</label>
               <input
+                id="booking-start-time"
                 required
                 type="datetime-local"
                 value={startTime}
@@ -91,8 +118,9 @@ export function BookingModal({ equipment, onClose, onBooked }: BookingModalProps
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">End Time</label>
+              <label htmlFor="booking-end-time" className="mb-1 block text-xs font-medium text-slate-700">End Time</label>
               <input
+                id="booking-end-time"
                 required
                 type="datetime-local"
                 value={endTime}
@@ -103,10 +131,11 @@ export function BookingModal({ equipment, onClose, onBooked }: BookingModalProps
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label htmlFor="booking-purpose" className="mb-1 block text-xs font-medium text-slate-700">
               Purpose / Course Project
             </label>
             <textarea
+              id="booking-purpose"
               required
               rows={3}
               value={purpose}
@@ -116,9 +145,14 @@ export function BookingModal({ equipment, onClose, onBooked }: BookingModalProps
             />
           </div>
 
+          <p className="rounded-lg bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900 ring-1 ring-amber-200/80">
+            New requests require Admin approval before pickup.
+          </p>
+
           <p className="text-[11px] text-slate-500">
-            Instant booking locks this slot immediately. Max 14 days duration, 60 days in advance,
-            and up to 5 active bookings per student. Overlapping slots are automatically blocked.
+            Submitting reserves this time window while awaiting approval. Max 14 days duration, 60
+            days in advance, and up to 5 active bookings per student. Overlapping slots are
+            automatically blocked.
           </p>
 
           {error && (
@@ -144,7 +178,7 @@ export function BookingModal({ equipment, onClose, onBooked }: BookingModalProps
               disabled={submitting}
               className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
             >
-              {submitting ? 'Booking...' : 'Confirm Booking'}
+              {submitting ? 'Submitting...' : 'Submit Request'}
             </button>
           </div>
         </form>
