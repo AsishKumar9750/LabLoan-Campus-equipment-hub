@@ -2,7 +2,7 @@
 
 A full-stack **MERN** (MongoDB, Express, React, Node.js) application for multi-department college lab equipment browsing, booking approvals, checkout/return tracking, overdue reissue/extension, and damage reporting with role-based access control.
 
-> **Detailed Documentation:** See [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md) (also exported as [docs/PROJECT_DOCUMENTATION.pdf](docs/PROJECT_DOCUMENTATION.pdf)) for the complete architecture guide, REST API reference, Mongoose schemas, seeded data inventory, and full reports for Activities 1–5 (Prompt, Code0 Response, Actual Contribution, Independent Verification, and Outcome).
+> **Detailed Documentation:** See [docs/PROJECT_DOCUMENTATION.pdf](docs/PROJECT_DOCUMENTATION.pdf) for the complete architecture guide, REST API reference, Mongoose schemas, seeded data inventory, and full reports for Activities 1–5 (Prompt, Code0 Response, Actual Contribution, Independent Verification, and Outcome).
 
 ---
 
